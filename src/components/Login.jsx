@@ -14,7 +14,7 @@ import { URLS } from '../url';
 import { resolveStaffPermissions, decodeJwt } from '../utils/permissions';
 
 export default function Login({ onLoginSuccess }) {
-  // Tab states: 'login', 'forgot', or 'register'
+
   const [activeTab, setActiveTab] = useState('login');
 
   // Login form states
@@ -31,8 +31,10 @@ export default function Login({ onLoginSuccess }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [infoMsg, setInfoMsg] = useState('');
   const [otpError, setOtpError] = useState('');
+  const [otpInfo, setOtpInfo] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [isResendingOtp, setIsResendingOtp] = useState(false);
 
   // OTP focus helpers
   const handleDigitChange = (idx, value) => {
@@ -99,6 +101,7 @@ export default function Login({ onLoginSuccess }) {
       setLoginOtpDigits(['', '', '', '', '', '']);
       setShowOtpModal(true);
       setOtpError('');
+      setOtpInfo('');
     } catch (err) {
       setErrorMsg('Unable to connect to login server. Please try again.');
       console.error(err);
@@ -112,10 +115,11 @@ export default function Login({ onLoginSuccess }) {
     e.preventDefault();
     setErrorMsg('');
     setOtpError('');
+    setOtpInfo('');
     const enteredCode = loginOtpDigits.join('');
 
     if (enteredCode.length < 6) {
-      setErrorMsg('Please enter the complete 6-digit code.');
+      setOtpError('Please enter the complete 6-digit code.');
       return;
     }
 
@@ -204,6 +208,41 @@ export default function Login({ onLoginSuccess }) {
   const handleForgotPasswordSuccess = (msg) => {
     setInfoMsg(msg);
     setActiveTab('login');
+  };
+
+  // Resend Login OTP
+  const handleResendLoginOtp = async () => {
+    if (isResendingOtp || isVerifyingOtp) return;
+    setOtpError('');
+    setOtpInfo('');
+    setIsResendingOtp(true);
+    try {
+      const res = await fetch(URLS.Login, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: username, adm_pswd: password })
+      });
+
+      let data = {};
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        data = await res.json();
+      }
+
+      if (!res.ok || data.success === false) {
+        setOtpError(data.message || `Unable to resend the verification code (status ${res.status}).`);
+        return;
+      }
+
+      setLoginOtpDigits(['', '', '', '', '', '']);
+      setOtpInfo('A new 6-digit verification code has been sent to your email.');
+      loginOtpRefs.current[0]?.focus();
+    } catch (err) {
+      setOtpError('Unable to connect to login server. Please try again.');
+      console.error(err);
+    } finally {
+      setIsResendingOtp(false);
+    }
   };
 
   return (
@@ -380,6 +419,14 @@ export default function Login({ onLoginSuccess }) {
                   centered
                 />
               )}
+              {otpInfo && (
+                <AuthAlert
+                  type="success"
+                  title="Code sent"
+                  message={otpInfo}
+                  centered
+                />
+              )}
               <div className="otp-digit-row" onPaste={handleDigitPaste}>
                 {loginOtpDigits.map((digit, i) => (
                   <input
@@ -408,8 +455,20 @@ export default function Login({ onLoginSuccess }) {
                     'Verify & Sign In'
                   )}
                 </button>
-                <button type="button" className="otp-btn-verify">
-                  Resend Otp
+                <button
+                  type="button"
+                  className="otp-btn-verify"
+                  onClick={handleResendLoginOtp}
+                  disabled={isResendingOtp || isVerifyingOtp}
+                >
+                  {isResendingOtp ? (
+                    <>
+                      <span className="auth-btn-spinner" aria-hidden="true" />
+                      Sending code...
+                    </>
+                  ) : (
+                    'Resend OTP'
+                  )}
                 </button>
                 <button 
                   type="button" 
@@ -417,6 +476,7 @@ export default function Login({ onLoginSuccess }) {
                   onClick={() => {
                     setShowOtpModal(false);
                     setOtpError('');
+                    setOtpInfo('');
                     setErrorMsg('');
                   }}
                 >

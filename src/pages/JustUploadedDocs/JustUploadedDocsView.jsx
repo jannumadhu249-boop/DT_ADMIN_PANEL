@@ -9,6 +9,7 @@ import { URLS } from '../../url';
 import { formatDate } from '../../utils/dateUtils';
 import Pagination from '../../components/Pagination';
 import CommentCell from '../../components/CommentCell';
+import StatusDropdown from '../../components/StatusDropdown';
 
 const getAuthToken = () => {
   const keys = ['authToken', 'token', 'adminToken', 'accessToken', 'jwt'];
@@ -1984,16 +1985,14 @@ export default function JustUploadedDocsView({
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                   <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>File Status <span style={{ color: '#dc2626' }}>*</span></label>
-                  <select
+                  <StatusDropdown
                     className="search-input-box"
-                    style={{ width: '100%', background: '#fff', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '13px' }}
+                    style={{ width: '100%', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '13px' }}
                     value={statusInput}
-                    onChange={e => setStatusInput(e.target.value)}
-                  >
-                    {WORKFLOW_STATUSES.map((s, i) => (
-                      <option key={i} value={s}>{s}</option>
-                    ))}
-                  </select>
+                    options={WORKFLOW_STATUSES}
+                    onChange={setStatusInput}
+                    ariaLabel="File Status"
+                  />
                 </div>
               </div>
 

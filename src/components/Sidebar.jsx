@@ -909,7 +909,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
         )}
 
         {/* CALL BACK REQUESTS */}
-        {canView('call-back-requests') && (
+        {/* {canView('call-back-requests') && (
           <button
             className={`sidebar-menu-btn ${currentFilter === 'call-back-requests' ? 'active' : ''}`}
             onClick={() => handleItemClick('call-back-requests')}
@@ -920,7 +920,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
             </div>
             <span className="sidebar-badge">{getCount('call-back-requests')}</span>
           </button>
-        )}
+        )} */}
 
         {/* JUST UPLOADED DOCS */}
         {canView('just-uploaded-docs') && (

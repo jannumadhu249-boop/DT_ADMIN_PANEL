@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReferralsReportView from '../ReferralReport/ReferralReportView';
 import { URLS } from '../../url';
 
@@ -24,7 +24,8 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
   const [pagination, setPagination] = useState({ currentPage: 1, limit: 20, totalRecords: 0, totalPages: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [activeYearId, setActiveYearId] = useState('');
+  const [resolvedYear, setResolvedYear] = useState({ label: '', id: '' });
+  const requestIdRef = useRef(0);
 
   // ---------- OTP state ----------
   const [unmaskedFields, setUnmaskedFields] = useState({});
@@ -50,12 +51,20 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
   const [paymentError, setPaymentError] = useState('');
 
   // ---------- Derived numeric year ----------
-  const numericYear = selectedYear ? selectedYear.replace('TY', '') : '2026';
+  // can never show a different year than the navbar/sidebar.
+  const numericYear = selectedYear ? selectedYear.replace('TY', '') : '';
 
-  // Fetch active year ID matching selected numericYear
+  // Resolve the year row for the selected label, adopting the API's current
+  // year when the shell has no selection (e.g. straight after a page refresh).
   useEffect(() => {
     let isMounted = true;
-    const fetchYearId = async () => {
+
+    const applyResolvedYear = (label, id) => {
+      setResolvedYear(prev => (prev.label === label && prev.id === id ? prev : { label, id }));
+    };
+
+    const resolveYear = async () => {
+      const wanted = selectedYear ? selectedYear.replace('TY', '') : '';
       try {
         const token = getAuthToken();
         const res = await fetch(URLS.GetYears, {
@@ -65,30 +74,42 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
             'Content-Type': 'application/json'
           }
         });
-        if (res.ok) {
-          const result = await res.json();
-          if (isMounted && result.success && Array.isArray(result.data)) {
-            const found = result.data.find(y => String(y.name) === String(numericYear));
-            if (found && found._id) {
-              setActiveYearId(found._id);
-            }
-          }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json();
+        if (!isMounted) return;
+        if (!result.success || !Array.isArray(result.data) || result.data.length === 0) {
+          throw new Error('No tax years returned.');
         }
+
+        const found = wanted ? result.data.find(y => String(y.name) === wanted) : null;
+        if (!found) {
+          const fallback = result.data.find(y => y.current_year) || result.data[0];
+          applyResolvedYear(String(fallback.name), fallback._id || '');
+          setSelectedYear(`TY${fallback.name}`);
+          return;
+        }
+
+        applyResolvedYear(String(found.name), found._id || '');
       } catch (err) {
+        if (!isMounted) return;
         console.warn('Error fetching year ID in ReferralsReport:', err);
+        if (wanted) applyResolvedYear(wanted, '');
+        else setError('Unable to resolve the current tax year. Please refresh.');
       }
     };
-    fetchYearId();
+
+    resolveYear();
     return () => { isMounted = false; };
-  }, [numericYear]);
+  }, [selectedYear, setSelectedYear]);
 
   // ---------- API calls ----------
-  const fetchReferrals = async (pageNum = 1, searchEmail = searchTerm, from = dateFrom, to = dateTo, yr = numericYear) => {
+  const fetchReferrals = async (pageNum = 1, searchEmail = searchTerm, from = dateFrom, to = dateTo, yr = numericYear, yearId = resolvedYear.id) => {
+    const requestId = ++requestIdRef.current;
     setLoading(true);
     setError('');
     try {
       const token = getAuthToken();
-      const currentYearNum = yr || (selectedYear ? selectedYear.replace('TY', '') : '2026');
+      const currentYearNum = yr || numericYear;
 
       // Scope date filter to the selected year if no custom dates were supplied
       const yearStartDate = currentYearNum ? `${currentYearNum}-01-01` : '';
@@ -103,7 +124,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
         from_date: effFrom,
         to_date: effTo,
         year: currentYearNum,
-        year_id: activeYearId || ''
+        year_id: yearId || ''
       };
 
       const response = await fetch(URLS.GetReferalReport, {
@@ -116,78 +137,20 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
+      if (requestIdRef.current !== requestId) return;
 
       if (result.success) {
         const rawMembers = Array.isArray(result.data) ? result.data : [];
 
-        // Enrich each referrer with their referrals and latest referral date
-        const membersWithDetails = await Promise.all(
-          rawMembers.map(async (item) => {
-            const memberId = item.member_id || item._id;
-            try {
-              const memRes = await fetch(`${URLS.ViewReferalMember}${memberId}`, {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  Authorization: `Bearer ${token}`
-                }
-              });
-              if (memRes.ok) {
-                const memData = await memRes.json();
-                if (memData.success && Array.isArray(memData.data)) {
-                  // Filter member's referrals to the current year
-                  const refs = currentYearNum
-                    ? memData.data.filter(r => !r.year?.name || String(r.year.name) === String(currentYearNum))
-                    : memData.data;
-
-                  const latestTime = refs.reduce((max, r) => {
-                    const t = r.createdAt ? new Date(r.createdAt).getTime() : 0;
-                    return t > max ? t : max;
-                  }, 0);
-
-                  return {
-                    ...item,
-                    memberId,
-                    latestReferralDate: latestTime > 0 ? new Date(latestTime).toISOString() : null,
-                    referralsCount: refs.length > 0 ? refs.length : (item.referrals_count || 0),
-                    cachedRefs: refs,
-                    summary: memData.summary || null
-                  };
-                }
-              }
-            } catch (e) {
-              console.warn('Error fetching member referrals for sorting:', e);
-            }
-            return {
-              ...item,
-              memberId,
-              latestReferralDate: null,
-              referralsCount: item.referrals_count || 0,
-              cachedRefs: [],
-              summary: null
-            };
-          })
-        );
-
-        // Sort members: latest referral on top (DESC)
-        membersWithDetails.sort((a, b) => {
-          const timeA = a.latestReferralDate ? new Date(a.latestReferralDate).getTime() : 0;
-          const timeB = b.latestReferralDate ? new Date(b.latestReferralDate).getTime() : 0;
-          return timeB - timeA;
-        });
-
-        const mapped = membersWithDetails.map((item, idx) => ({
+        const mapped = rawMembers.map((item, idx) => ({
           sNo: (pageNum - 1) * limit + idx + 1,
           _id: item._id,
-          memberId: item.memberId,
+          memberId: item.member_id || item._id,
           name: item.name || '—',
           email: item.email || '—',
-          referralsCount: item.referralsCount,
+          referralsCount: item.referrals_count ?? 0,
           dollarsEarned: item.dollars_earned || 0,
-          balance: item.balance_amount || 0,
-          latestReferralDate: item.latestReferralDate,
-          cachedRefs: item.cachedRefs,
-          summary: item.summary
+          balance: item.balance_amount || 0
         }));
 
         setReferralsData(mapped);
@@ -201,9 +164,9 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
         setError(result.message || 'Failed to fetch referrals.');
       }
     } catch (err) {
-      setError(err.message || 'Network error.');
+      if (requestIdRef.current === requestId) setError(err.message || 'Network error.');
     } finally {
-      setLoading(false);
+      if (requestIdRef.current === requestId) setLoading(false);
     }
   };
 
@@ -366,14 +329,17 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
     return () => clearInterval(timer);
   }, [showOtpModal]);
 
-  // ---------- Fetch on selectedYear change or activeYearId resolution ----------
+  // ---------- Fetch once the year label and its id are known ----------
+  // A single request per resolved year: the effect waits for the resolver
+  // instead of firing once with an empty year_id and again when it arrives.
   useEffect(() => {
+    if (!numericYear || resolvedYear.label !== numericYear) return;
     setPage(1);
     setDateFrom('');
     setDateTo('');
     setSearchTerm('');
-    fetchReferrals(1, '', '', '', numericYear);
-  }, [selectedYear, activeYearId]);
+    fetchReferrals(1, '', '', '', numericYear, resolvedYear.id);
+  }, [numericYear, resolvedYear]);
 
   // ---------- Handlers ----------
   const handleSubmit = (e) => {
@@ -407,8 +373,6 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
     setPaymentError('');
     setPaymentLoading(true);
 
-    // url.jsx has no referral payout endpoint yet, so the payment is applied to the
-    // open referrer summary. Replace this with the payout POST + refetch once it exists.
     setSelectedReferrer(prev => {
       if (!prev) return prev;
       const nextPaid = Math.round((Number(prev.paidAmount || 0) + amount) * 100) / 100;

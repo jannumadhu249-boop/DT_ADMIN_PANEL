@@ -57,7 +57,7 @@ export default function ReferralsReportView({
             Referred Friends Report {numericYear ? <span style={{ fontSize: '13px', background: '#e0f2fe', color: '#0369a1', padding: '3px 10px', borderRadius: '12px', fontWeight: '600' }}>TY{numericYear}</span> : null}
           </h2>
           <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'var(--text-muted)' }}>
-            Showing referral data for Tax Year {numericYear || '2026'} (Sorted by latest referral)
+            Showing referral data for Tax Year {numericYear || '—'}
           </p>
         </div>
       </div>

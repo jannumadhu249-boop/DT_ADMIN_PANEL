@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Eye, Edit2, Plus, Filter, ChevronLeft, ChevronRight, AlertTriangle, CheckCircle2, Users, Calendar } from 'lucide-react';
+import { Eye, Edit2, Plus, Filter, ChevronDown, Search, X, AlertTriangle, CheckCircle2, Users, Calendar } from 'lucide-react';
 import { URLS } from '../../url';
 import { formatDate } from '../../utils/dateUtils';
 import CreateLeadModal from './CreateLeadModal';
@@ -250,80 +250,106 @@ export default function Leads() {
     <div className="content-card" style={{ animation: 'fadeIn 0.2s ease-out' }}>
       <h2 className="view-title">Leads</h2>
 
-      {/* Top controls row */}
-      <div className="leads-controls-row">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <button className="leads-btn-new" onClick={() => setShowCreate(true)}>
-            <Plus size={15} /> New Lead
+      {/* Toolbar */}
+      <div className="leads-toolbar">
+        <div className="leads-toolbar-left">
+          <button className="leads-btn leads-btn-primary" onClick={() => setShowCreate(true)}>
+            <Plus size={16} /> New Lead
           </button>
           <button
-            className={`leads-btn-today ${todayLeads.length > 0 ? 'has-leads' : ''}`}
+            className={`leads-btn leads-btn-today ${todayLeads.length > 0 ? 'has-leads' : ''}`}
             onClick={() => setShowTodayModal(true)}
             title="View today's leads"
           >
-            <Calendar size={15} />
+            <Calendar size={16} />
             <span>Today's Leads</span>
             {todayLeads.length > 0 && (
               <span className="leads-today-badge">{todayLeads.length}</span>
             )}
           </button>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          {(dateFilter.from || dateFilter.to) && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '12px', background: '#e0f2fe', color: '#0369a1', padding: '4px 8px', borderRadius: '4px', fontWeight: 500 }}>
-                Date: {dateFilter.from === dateFilter.to ? dateFilter.from : `${dateFilter.from || 'Start'} to ${dateFilter.to || 'End'}`}
-              </span>
-              <button
-                className="leads-btn-clear-filter"
-                onClick={() => { setDateFilter({ from: '', to: '' }); setCurrentPage(1); }}
-                title="Clear date filter"
-              >
-                Clear Filter
-              </button>
-            </div>
-          )}
-          <button className="leads-btn-filter" onClick={() => setShowFilter(true)}>
-            <Filter size={15} style={{ marginRight: 4 }} /> Filter
+          <button
+            className={`leads-btn leads-btn-filter ${(dateFilter.from || dateFilter.to) ? 'is-active' : ''}`}
+            onClick={() => setShowFilter(true)}
+          >
+            <Filter size={16} /> Filter
           </button>
+        </div>
+
+        <div className="leads-toolbar-right">
+          <div className="leads-field">
+            <span className="leads-field-label">Status</span>
+            <div className="leads-select-wrap">
+              <select
+                className="leads-select"
+                value={statusFilter}
+                onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}
+              >
+                <option value="All">All Status</option>
+                <option value="Completed">Completed</option>
+                <option value="Pending">Pending</option>
+                <option value="InProgress">In Progress</option>
+              </select>
+              <ChevronDown size={14} className="leads-select-caret" />
+            </div>
+          </div>
+
+          <div className="leads-field">
+            <span className="leads-field-label">Show</span>
+            <div className="leads-select-wrap">
+              <select
+                className="leads-select leads-select-sm"
+                value={perPage}
+                onChange={e => { setPerPage(Number(e.target.value)); setCurrentPage(1); }}
+              >
+                {[10, 25, 50, 100].map(v => (
+                  <option key={v} value={v}>{v}</option>
+                ))}
+              </select>
+              <ChevronDown size={14} className="leads-select-caret" />
+            </div>
+            <span className="leads-field-label">entries</span>
+          </div>
+
+          <div className="leads-search">
+            <Search size={15} className="leads-search-icon" />
+            <input
+              className="leads-search-input"
+              type="text"
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+              placeholder="Search leads..."
+            />
+            {searchTerm && (
+              <button
+                className="leads-search-clear"
+                onClick={() => setSearchTerm('')}
+                title="Clear search"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Second controls row */}
-      <div className="leads-sub-controls">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <select
-            className="leads-status-filter"
-            value={statusFilter}
-            onChange={e => { setStatusFilter(e.target.value); setCurrentPage(1); }}
-          >
-            <option value="All">All Status</option>
-            <option value="Completed">Completed</option>
-            <option value="Pending">Pending</option>
-            <option value="InProgress">In Progress</option>
-          </select>
+      {/* Active date filter chip */}
+      {(dateFilter.from || dateFilter.to) && (
+        <div className="leads-active-filters">
+          <span className="leads-filter-chip">
+            <Calendar size={13} />
+            {dateFilter.from === dateFilter.to
+              ? dateFilter.from
+              : `${dateFilter.from || 'Start'} → ${dateFilter.to || 'End'}`}
+            <button
+              className="leads-filter-chip-x"
+              onClick={() => { setDateFilter({ from: '', to: '' }); setCurrentPage(1); }}
+              title="Clear date filter"
+            >
+              <X size={11} />
+            </button>
+          </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1, justifyContent: 'flex-end' }}>
-          <select
-            className="leads-per-page"
-            value={perPage}
-            onChange={e => { setPerPage(Number(e.target.value)); setCurrentPage(1); }}
-          >
-            {[10, 25, 50, 100].map(v => (
-              <option key={v} value={v}>{v}</option>
-            ))}
-          </select>
-          <span style={{ fontSize: '13px', color: '#555' }}>entries per page</span>
-          <span style={{ fontSize: '13px', color: '#555', marginLeft: '16px' }}>Search:</span>
-          <input
-            className="leads-search-box"
-            type="text"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            placeholder="Search leads..."
-          />
-        </div>
-      </div>
+      )}
 
       {/* Table */}
       <div className="table-responsive">

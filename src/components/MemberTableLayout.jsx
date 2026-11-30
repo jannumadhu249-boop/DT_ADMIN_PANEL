@@ -8,6 +8,7 @@ import { formatDate } from '../utils/dateUtils';
 import { getUserRole } from '../utils/permissions';
 import Pagination from './Pagination';
 import CommentCell from './CommentCell';
+import StatusDropdown from './StatusDropdown';
 import { PasswordPromptModal } from './PasswordModals';
 
 // DateTime formatting utility - MM/DD/YYYY HH:MM
@@ -520,6 +521,20 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
     const [paymentSuccess, setPaymentSuccess] = useState('');
     const [paymentError, setPaymentError] = useState('');
 
+    // Payment alerts are transient: they dismiss themselves so a message from an
+    // earlier attempt is never still on screen when the tab is revisited.
+    useEffect(() => {
+      if (!paymentSuccess) return;
+      const timer = setTimeout(() => setPaymentSuccess(''), 5000);
+      return () => clearTimeout(timer);
+    }, [paymentSuccess]);
+
+    useEffect(() => {
+      if (!paymentError) return;
+      const timer = setTimeout(() => setPaymentError(''), 6000);
+      return () => clearTimeout(timer);
+    }, [paymentError]);
+
   // Document Upload State
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadDocName, setUploadDocName] = useState('');
@@ -586,6 +601,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
   const handleResetPay = () => {
     setPayAmount('');
     setPaymentError('');
+    setPaymentSuccess('');
   };
 
   // Add Payment
@@ -1058,6 +1074,9 @@ const handleDeleteDoc = async (docId) => {
         fetchMemberProfile(memberId, selectedYearId);
         break;
       case 'pay':
+        // Never carry a payment alert over from a previous visit
+        setPaymentSuccess('');
+        setPaymentError('');
         fetchPaymentHistory(selectedYearId);
         break;
       case 'upload':
@@ -1894,7 +1913,7 @@ const handleDeleteDoc = async (docId) => {
                       {paymentLoading ? 'Processing...' : 'Pay Now'}
                     </button>
                     <button
-                      onClick={() => { setPayAmount(''); setPaymentError(''); }}
+                      onClick={handleResetPay}
                       disabled={paymentLoading}
                       style={{
                         padding: '9px 20px',
@@ -2302,16 +2321,14 @@ const handleDeleteDoc = async (docId) => {
                   {/* File Status */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>File Status <span style={{ color: '#dc2626' }}>*</span></label>
-                    <select
+                    <StatusDropdown
                       className="search-input-box"
-                      style={{ width: '100%', background: '#fff' }}
+                      style={{ width: '100%' }}
                       value={statusInput}
-                      onChange={e => setStatusInput(e.target.value)}
-                    >
-                      {WORKFLOW_STATUSES.map((s, i) => (
-                        <option key={i} value={s}>{s}</option>
-                      ))}
-                    </select>
+                      options={WORKFLOW_STATUSES}
+                      onChange={setStatusInput}
+                      ariaLabel="File Status"
+                    />
                   </div>
                 </div>
 
