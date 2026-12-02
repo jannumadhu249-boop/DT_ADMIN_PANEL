@@ -66,6 +66,7 @@ export const URLS = {
     ViewReferalMember : base_url + "v1/dollarTax/admin/referrals/getReferralReportByMember/",
     RefereeSendEmailOtp : base_url + "v1/dollarTax/admin/referrals/sendReferralEmailOtp",
     RefereeVerifyEmailOtp : base_url + "v1/dollarTax/admin/referrals/verifyReferralEmailOtp",
+    UpdateReferralPayment : base_url + "v1/dollarTax/admin/referrals/updateReferralPayment",
 
     // Referee
     GetRefereeReport : base_url + "v1/dollarTax/admin/referrals/getRefereeReport",

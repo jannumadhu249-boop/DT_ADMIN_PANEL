@@ -32,7 +32,7 @@ export default function ReferralsReportView({
   viewListLoading,
   // Payment
   payAmount, setPayAmount,
-  paymentLoading, paymentSuccess, paymentError,
+  paymentLoading, paymentSuccess, paymentError, setPaymentError,
   handleAddPayment
 }) {
   const refs = Array.from({ length: 6 }, () => useRef());
@@ -48,6 +48,15 @@ export default function ReferralsReportView({
   const handleKeyDown = (e, idx) => {
     if (e.key === 'Backspace' && !otp[idx] && idx > 0) refs[idx - 1].current?.focus();
   };
+
+  const totalAmount = Number(selectedReferrer?.dollarsEarned || 0);
+  const balanceAmount = Number(selectedReferrer?.balanceAmount || 0);
+
+  // Calculate amount already used during payment
+  const usedAmount = Math.max(
+    0,
+    Math.round((totalAmount - balanceAmount) * 100) / 100
+  );
 
   return (
     <div className="content-card">
@@ -290,8 +299,8 @@ export default function ReferralsReportView({
       {/* ========== VIEW LIST MODAL ========== */}
       {showViewListModal && selectedReferrer && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.65)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999, padding: '16px' }}>
-          <div style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '850px', boxShadow: '0 25px 50px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
-            <div style={{ background: 'linear-gradient(135deg, #0076a3, #005f8a)', padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ background: '#fff', borderRadius: '14px', width: '100%', maxWidth: '850px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', boxShadow: '0 25px 50px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
+            <div style={{ background: 'linear-gradient(135deg, #0076a3, #005f8a)', padding: '18px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
               <div>
                 <p style={{ color: '#fff', fontWeight: '700', fontSize: '16px', margin: 0 }}>
                   Referred Friends - {selectedReferrer.name}
@@ -305,7 +314,7 @@ export default function ReferralsReportView({
               </button>
             </div>
 
-            <div style={{ padding: '20px' }}>
+            <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
               {viewListLoading ? (
                 <div style={{ textAlign: 'center', padding: '2rem' }}>
                   <Loader2 size={24} className="animate-spin" style={{ animation: 'spin 1s linear infinite' }} />
@@ -313,10 +322,10 @@ export default function ReferralsReportView({
                 </div>
               ) : (
                 <>
-                  <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
+                  <div style={{ overflowX: 'auto', overflowY: 'auto', maxHeight: '340px', border: '1px solid #e2e8f0', borderRadius: '8px' }}>
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                       <thead>
-                        <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1' }}>
+                        <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1', position: 'sticky', top: 0, zIndex: 1 }}>
                           <th style={{ padding: '12px', fontWeight: '700', textAlign: 'left', color: '#1e293b' }}>S.No</th>
                           <th style={{ padding: '12px', fontWeight: '700', textAlign: 'left', color: '#1e293b' }}>Name</th>
                           <th style={{ padding: '12px', fontWeight: '700', textAlign: 'left', color: '#1e293b' }}>Email</th>
@@ -324,6 +333,7 @@ export default function ReferralsReportView({
                           <th style={{ padding: '12px', fontWeight: '700', textAlign: 'left', color: '#1e293b' }}>Year</th>
                           <th style={{ padding: '12px', fontWeight: '700', textAlign: 'left', color: '#1e293b' }}>Referred Date</th>
                           <th style={{ padding: '12px', fontWeight: '700', textAlign: 'left', color: '#1e293b' }}>Amount</th>
+                          <th style={{ padding: '12px', fontWeight: '700', textAlign: 'left', color: '#1e293b' }}>Amount Used/Not Used</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -358,12 +368,15 @@ export default function ReferralsReportView({
                                   {formatDate(member.createdAt)}
                                 </td>
                                 <td style={{ padding: '12px', color: '#334155' }}>${member.amount ?? 0}</td>
+                                <td style={{ padding: '12px', color: member.bonus_use ? '#15803d' : '#b91c1c', fontWeight: '600' }}>
+                                  {member.bonus_use ? 'Used' : 'Not Used'}
+                                </td>
                               </tr>
                             );
                           })
                         ) : (
                           <tr>
-                            <td colSpan="7" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>No referred members found.</td>
+                            <td colSpan="8" style={{ textAlign: 'center', padding: '24px', color: '#64748b' }}>No referred members found.</td>
                           </tr>
                         )}
                       </tbody>
@@ -374,15 +387,20 @@ export default function ReferralsReportView({
                   <div style={{ marginTop: '16px', padding: '12px 16px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '600', color: '#334155' }}>
                       <span>Total Amount</span>
-                      <span>${selectedReferrer.dollarsEarned || 0}</span>
+                      <span>${Number(selectedReferrer.dollarsEarned || 0).toFixed(2)}</span>
+                    </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '600', color: '#334155', marginTop: '8px' }}>
+                      <span>Used Amount while Payment</span>
+                      {/* <span>${Math.max(0, Math.round((Number(selectedReferrer.dollarsEarned || 0) - Number(selectedReferrer.balanceAmount || 0)) * 100) / 100)}</span> */}
+                      <span>${usedAmount.toFixed(2)}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '600', color: '#334155', marginTop: '8px' }}>
                       <span>Paid Amount</span>
-                      <span>${selectedReferrer.paidAmount || 0}</span>
+                      <span>${Number(selectedReferrer.paidAmount || 0).toFixed(2)}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '600', color: '#334155', marginTop: '8px' }}>
                       <span>Balance Amount</span>
-                      <span>${selectedReferrer.balanceAmount || 0}</span>
+                      <span>${Number(selectedReferrer.balanceAmount || 0).toFixed(2)}</span>
                     </div>
                   </div>
 
@@ -472,7 +490,7 @@ export default function ReferralsReportView({
               )}
             </div>
 
-            <div style={{ padding: '12px 20px', borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'flex-end' }}>
+            <div style={{ padding: '12px 20px', borderTop: '1px solid #f1f5f9', display: 'flex', justifyContent: 'flex-end', flexShrink: 0 }}>
               <button onClick={handleCloseViewList} style={{ padding: '8px 20px', border: 'none', borderRadius: '6px', background: '#0076a3', color: '#fff', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>Close</button>
             </div>
           </div>

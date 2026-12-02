@@ -274,7 +274,14 @@ export default function JustUploadedDocs({ selectedYear, setSelectedYear }) {
       if (data.success) {
         setClients(data.data || []);
         if (data.pagination) setPagination(data.pagination);
-        if (data.counts) setCounts(data.counts);
+        if (data.counts) {
+          setCounts(data.counts);
+          if (!search) {
+            window.dispatchEvent(new CustomEvent('just-uploaded-count-refresh', {
+              detail: { count: data.counts.totalMembers ?? data.counts.totalDocuments ?? 0 }
+            }));
+          }
+        }
       } else {
         setApiError(data.message || 'Failed to fetch uploaded documents members.');
       }
@@ -444,6 +451,7 @@ export default function JustUploadedDocs({ selectedYear, setSelectedYear }) {
         console.warn('markDocumentViewed error for doc', docId, err);
       }
     }
+    window.dispatchEvent(new Event('just-uploaded-count-refresh'));
   };
 
   const handleViewMember = (client) => {
@@ -458,8 +466,8 @@ export default function JustUploadedDocs({ selectedYear, setSelectedYear }) {
   }, []);
 
   useEffect(() => {
-    if (years.length > 0 && (activeYearId || currentYearId)) {
-      fetchClients(1, pagination.limit, searchTerm, activeYearId || currentYearId);
+    if (years.length > 0 && (currentYearId || activeYearId)) {
+      fetchClients(1, pagination.limit, searchTerm, currentYearId || activeYearId);
     }
   }, [activeYearId, currentYearId, years]);
 

@@ -14,6 +14,7 @@ const getAuthToken = () => {
 export default function ReferralsReport({ selectedYear, setSelectedYear }) {
   // ---------- Filter state ----------
   const [searchTerm, setSearchTerm] = useState('');
+  const [appliedSearchTerm, setAppliedSearchTerm] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [page, setPage] = useState(1);
@@ -111,18 +112,16 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
       const token = getAuthToken();
       const currentYearNum = yr || numericYear;
 
-      // Scope date filter to the selected year if no custom dates were supplied
-      const yearStartDate = currentYearNum ? `${currentYearNum}-01-01` : '';
-      const yearEndDate = currentYearNum ? `${currentYearNum}-12-31` : '';
-      const effFrom = from || yearStartDate;
-      const effTo = to || yearEndDate;
+      const trimmedSearch = (searchEmail || '').trim();
+      const isEmailSearch = trimmedSearch.includes('@');
 
       const body = {
         page: pageNum,
         limit,
-        email: searchEmail || '',
-        from_date: effFrom,
-        to_date: effTo,
+        email: isEmailSearch ? trimmedSearch : '',
+        name: !isEmailSearch ? trimmedSearch : '',
+        from_date: from || '',
+        to_date: to || '',
         year: currentYearNum,
         year_id: yearId || ''
       };
@@ -196,6 +195,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
         });
 
         const referrer = {
+          memberId,
           name: memberName || member?.name || '—',
           referralsCount: sortedRefs.length,
           dollarsEarned: summaryData?.totalAmount ?? (member?.dollarsEarned || 0),
@@ -211,6 +211,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
             mobile: item.friend_mobile || '—',
             year: (typeof item.year === 'object' && item.year !== null) ? (item.year.name || '—') : (item.year || '—'),
             amount: item.amount ?? 0,
+            bonus_use: Boolean(item.bonus_use),
             paidAmount: item.paid_amount ?? 0,
             status: item.status || '—',
             createdAt: item.createdAt || '—'
@@ -338,6 +339,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
     setDateFrom('');
     setDateTo('');
     setSearchTerm('');
+    setAppliedSearchTerm('');
     fetchReferrals(1, '', '', '', numericYear, resolvedYear.id);
   }, [numericYear, resolvedYear]);
 
@@ -345,18 +347,20 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     setPage(1);
+    setAppliedSearchTerm(searchTerm);
     fetchReferrals(1, searchTerm, dateFrom, dateTo, numericYear);
   };
 
   const handleResetFilters = () => {
     setSearchTerm('');
+    setAppliedSearchTerm('');
     setDateFrom('');
     setDateTo('');
     setPage(1);
     fetchReferrals(1, '', '', '', numericYear);
   };
 
-  const handleAddPayment = () => {
+  const handleAddPayment = async () => {
     const amount = parseFloat(payAmount);
     if (!payAmount || Number.isNaN(amount) || amount <= 0) {
       setPaymentSuccess('');
@@ -369,23 +373,67 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
       setPaymentError(`Amount cannot exceed the pending balance of $${balance}.`);
       return;
     }
+    if (!selectedReferrer?.memberId) {
+      setPaymentSuccess('');
+      setPaymentError('Member ID not found.');
+      return;
+    }
 
     setPaymentError('');
+    setPaymentSuccess('');
     setPaymentLoading(true);
 
-    setSelectedReferrer(prev => {
-      if (!prev) return prev;
-      const nextPaid = Math.round((Number(prev.paidAmount || 0) + amount) * 100) / 100;
-      const nextBalance = Math.max(0, Math.round((Number(prev.balanceAmount || 0) - amount) * 100) / 100);
-      return { ...prev, paidAmount: nextPaid, balanceAmount: nextBalance };
-    });
-    setPaymentSuccess(`Payment of $${amount.toFixed(2)} recorded for ${selectedReferrer?.name || 'referrer'}.`);
-    setPayAmount('');
-    setPaymentLoading(false);
+    try {
+      const token = getAuthToken();
+      const response = await fetch(URLS.UpdateReferralPayment, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          member_id: selectedReferrer.memberId,
+          amount
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || `HTTP ${response.status}`);
+      }
+
+      const nextPaid = Math.round((Number(selectedReferrer.paidAmount || 0) + amount) * 100) / 100;
+      const nextBalance = Math.max(0, Math.round((Number(selectedReferrer.balanceAmount || 0) - amount) * 100) / 100);
+
+      setSelectedReferrer(prev => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          paidAmount: result.summary?.paidAmount ?? nextPaid,
+          balanceAmount: result.summary?.balanceAmount ?? nextBalance
+        };
+      });
+
+      setReferralsData(prev =>
+        prev.map(item =>
+          item.memberId === selectedReferrer.memberId
+            ? { ...item, balance: result.summary?.balanceAmount ?? nextBalance }
+            : item
+        )
+      );
+
+      setPaymentSuccess(result.message || `Payment of $${amount.toFixed(2)} recorded for ${selectedReferrer?.name || 'referrer'}.`);
+      setPayAmount('');
+    } catch (err) {
+      setPaymentError(err.message || 'Network error recording payment.');
+    } finally {
+      setPaymentLoading(false);
+    }
   };
 
   const handleViewList = (referrer) => {
     setSelectedReferrer({
+      memberId: referrer.memberId,
       name: referrer.name || '—',
       referralsCount: referrer.referralsCount || 0,
       dollarsEarned: referrer.dollarsEarned || 0,
@@ -417,11 +465,11 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
     return `XXXXXXXXXX.${email.split('.').pop()}`;
   };
 
-  // Client-side search matching by name or email
-  const displayedReferrals = searchTerm
+  // Client-side search matching by name or email (only applied on Submit/Reset)
+  const displayedReferrals = appliedSearchTerm
     ? referralsData.filter(r =>
-        (r.name && r.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (r.email && r.email.toLowerCase().includes(searchTerm.toLowerCase()))
+        (r.name && r.name.toLowerCase().includes(appliedSearchTerm.toLowerCase())) ||
+        (r.email && r.email.toLowerCase().includes(appliedSearchTerm.toLowerCase()))
       )
     : referralsData;
 
@@ -445,7 +493,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
       pagination={pagination}
       onPageChange={(newPage) => {
         setPage(newPage);
-        fetchReferrals(newPage, searchTerm, dateFrom, dateTo, numericYear);
+        fetchReferrals(newPage, appliedSearchTerm, dateFrom, dateTo, numericYear);
       }}
       // OTP
       showOtpModal={showOtpModal}
@@ -473,6 +521,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
       paymentLoading={paymentLoading}
       paymentSuccess={paymentSuccess}
       paymentError={paymentError}
+      setPaymentError={setPaymentError}
       handleAddPayment={handleAddPayment}
     />
   );

@@ -227,9 +227,11 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
   // --- Fetch Just Uploaded Docs count for sidebar badge ---
   useEffect(() => {
     let isMounted = true;
+    const token = getAuthToken();
+    if (!token) return undefined;
+
     const fetchJustUploadedCount = async () => {
       try {
-        const token = getAuthToken();
         const res = await fetch(URLS.GetJustUploadDocs, {
           method: 'POST',
           headers: {
@@ -246,16 +248,48 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
         if (res.ok) {
           const result = await res.json();
           if (isMounted && result.success && result.counts) {
-            setJustUploadedCount(result.counts.totalMembers || result.counts.totalDocuments || 0);
+            setJustUploadedCount(result.counts.totalMembers ?? result.counts.totalDocuments ?? 0);
           }
         }
       } catch (err) {
         console.warn('Sidebar just-uploaded-docs count fetch error:', err);
       }
     };
+
     fetchJustUploadedCount();
-    return () => { isMounted = false; };
-  }, [currentYearData]);
+
+    const handleJustUploadedRefresh = (e) => {
+      if (e?.detail?.count !== undefined) {
+        setJustUploadedCount(Number(e.detail.count) || 0);
+      } else {
+        fetchJustUploadedCount();
+      }
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        fetchJustUploadedCount();
+      }
+    };
+
+    const pollInterval = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        fetchJustUploadedCount();
+      }
+    }, 30000);
+
+    window.addEventListener('just-uploaded-count-refresh', handleJustUploadedRefresh);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      isMounted = false;
+      clearInterval(pollInterval);
+      window.removeEventListener('just-uploaded-count-refresh', handleJustUploadedRefresh);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [currentYearData, currentFilter]);
 
   // --- Fetch Query List / Messages counts for the sidebar badges ---
   // Both endpoints return { count, pagination: { totalRecords, ... }, data };
