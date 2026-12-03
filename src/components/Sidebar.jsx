@@ -221,7 +221,16 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
       }
     };
     fetchCounts();
-    return () => { isMounted = false; };
+
+    const handleCountsRefresh = () => {
+      fetchCounts();
+    };
+    window.addEventListener('admin-sidebar-counts-refresh', handleCountsRefresh);
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener('admin-sidebar-counts-refresh', handleCountsRefresh);
+    };
   }, [currentYearData, currentFilter]);
 
   // --- Fetch Just Uploaded Docs count for sidebar badge ---

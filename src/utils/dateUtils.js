@@ -61,3 +61,21 @@ export function formatDateTime(dateInput, fallback = '—') {
   const minutes = String(date.getMinutes()).padStart(2, '0');
   return `${month}/${day}/${year} ${hours}:${minutes}`;
 }
+
+export function formatDateTimeIST(dateInput, fallback = '—') {
+  if (!dateInput) return fallback;
+  const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (isNaN(date.getTime())) {
+    return formatDate(dateInput, fallback);
+  }
+
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    month: '2-digit',
+    day: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(date);
+}

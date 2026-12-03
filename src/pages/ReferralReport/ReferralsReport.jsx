@@ -201,6 +201,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
           dollarsEarned: summaryData?.totalAmount ?? (member?.dollarsEarned || 0),
           paidAmount: summaryData?.paidAmount ?? 0,
           balanceAmount: summaryData?.balanceAmount ?? (member?.balance || 0),
+          bonusUsed: summaryData?.bonusUsed ?? 0,
           referredMembers: sortedRefs.map(item => ({
             _id: item._id,
             friend_name: item.friend_name || '—',
@@ -410,7 +411,8 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
         return {
           ...prev,
           paidAmount: result.summary?.paidAmount ?? nextPaid,
-          balanceAmount: result.summary?.balanceAmount ?? nextBalance
+          balanceAmount: result.summary?.balanceAmount ?? nextBalance,
+          bonusUsed: result.summary?.bonusUsed ?? prev.bonusUsed
         };
       });
 
@@ -439,6 +441,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
       dollarsEarned: referrer.dollarsEarned || 0,
       paidAmount: 0,
       balanceAmount: referrer.balance || 0,
+      bonusUsed: 0,
       referredMembers: []
     });
     setShowViewListModal(true);

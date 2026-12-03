@@ -49,14 +49,14 @@ export default function ReferralsReportView({
     if (e.key === 'Backspace' && !otp[idx] && idx > 0) refs[idx - 1].current?.focus();
   };
 
-  const totalAmount = Number(selectedReferrer?.dollarsEarned || 0);
-  const balanceAmount = Number(selectedReferrer?.balanceAmount || 0);
+  // const totalAmount = Number(selectedReferrer?.dollarsEarned || 0);
+  // const balanceAmount = Number(selectedReferrer?.balanceAmount || 0);
 
   // Calculate amount already used during payment
-  const usedAmount = Math.max(
-    0,
-    Math.round((totalAmount - balanceAmount) * 100) / 100
-  );
+  // const usedAmount = Math.max(
+  //   0,
+  //   Math.round((totalAmount - balanceAmount) * 100) / 100
+  // );
 
   return (
     <div className="content-card">
@@ -392,7 +392,7 @@ export default function ReferralsReportView({
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '600', color: '#334155', marginTop: '8px' }}>
                       <span>Used Amount while Payment</span>
                       {/* <span>${Math.max(0, Math.round((Number(selectedReferrer.dollarsEarned || 0) - Number(selectedReferrer.balanceAmount || 0)) * 100) / 100)}</span> */}
-                      <span>${usedAmount.toFixed(2)}</span>
+                      <span>${Number(selectedReferrer.bonusUsed || 0).toFixed(2)}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', fontWeight: '600', color: '#334155', marginTop: '8px' }}>
                       <span>Paid Amount</span>

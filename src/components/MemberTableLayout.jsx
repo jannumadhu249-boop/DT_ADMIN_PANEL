@@ -4,7 +4,7 @@ import { getMemberDetails, INITIAL_COMMENTS, INITIAL_MEMBERS } from '../data/moc
 import { WORKFLOW_STATUSES, toDisplayStatus, toStatusCode } from '../utils/statusUtils';
 import { URLS } from '../url';
 import * as XLSX from 'xlsx';
-import { formatDate } from '../utils/dateUtils';
+import { formatDate, formatDateTimeIST } from '../utils/dateUtils';
 import { getUserRole } from '../utils/permissions';
 import Pagination from './Pagination';
 import CommentCell from './CommentCell';
@@ -1004,6 +1004,10 @@ const handleDeleteDoc = async (docId) => {
         if (currentYear) {
           await fetchFileInfoHistory(memberId, currentYear);
         }
+
+        window.dispatchEvent(
+          new Event("admin-sidebar-counts-refresh")
+        );
       } else {
         const errorMsg = result.message || result.error || `Failed to update member status (${res.status})`;
         setFileInfoErrorMsg(errorMsg);
@@ -1303,8 +1307,8 @@ const handleDeleteDoc = async (docId) => {
                         { label: 'REFERED NAME', value: profileData?.personalInfo?.refer_full_name },
                         { label: 'FILING STATUS', value: profileData?.personalInfo?.filing_status || member.raw?.filestatus || member.status || '—' },
                         { label: 'FIRST ENTRY DATE INTO USA', value: formatDate(profileData?.personalInfo?.first_entry_date_into_usa) },
-                        { label: 'REGISTRATION DATE', value: formatDateTime(member.raw?.date_created) || member.regDate || '—' },
-                        { label: 'LAST UPDATED', value: formatDateTime(member.raw?.date_updated) || member.statusDate || '—' },
+                        { label: 'REGISTRATION DATE', value: formatDateTimeIST(member.raw?.date_created) || member.regDate || '—' },
+                        { label: 'LAST UPDATED', value: formatDateTimeIST(member.raw?.date_updated) || member.statusDate || '—' },
                       ].map((row, i) =>
                         row.masked ? (
                           <tr key={row.key}>
@@ -2655,6 +2659,7 @@ export default function MemberTableLayout({
     }
   });
   const [activeDetailTab, setActiveDetailTab] = useState('personal');
+  const [detailReturnRefreshKey, setDetailReturnRefreshKey] = useState(0);
   const [unmaskedEmails, setUnmaskedEmails] = useState({});
 
   // Save selectedMember to sessionStorage whenever it changes
@@ -2819,9 +2824,9 @@ export default function MemberTableLayout({
             fileNo: item.file_no ? String(item.file_no) : 'N/A',
             filingType: item.file_type || item.file_type || 'E-Filing',
             email: item.email || '',
-            regDate: item.date_created ? formatDate(item.date_created, '') : '',
+            regDate: item.date_created ? formatDateTimeIST(item.date_created, '') : '',
             status: toDisplayStatus(item.filestatus || item.filestatus_name) || 'Registered Users',
-            statusDate: item.date_updated ? formatDate(item.date_updated, '') : '',
+            statusDate: item.date_updated ? formatDateTimeIST(item.date_updated, '') : '',
             year: item.year?.name ? String(item.year.name) : numericYear,
             raw: item
           }));
@@ -2857,6 +2862,7 @@ export default function MemberTableLayout({
   filterDate,
   pagination.currentPage,
   refreshKey,
+  detailReturnRefreshKey,
 ]);
 
 // Close detail view when any list filter changes
@@ -3246,7 +3252,11 @@ useEffect(() => {
         <MemberDetailFullPage
           member={selectedMember}
           yearId={activeYearId}
-          onBack={() => { setSelectedMember(null); setActiveDetailTab('personal'); }}
+          onBack={() => {
+            setSelectedMember(null);
+            setActiveDetailTab('personal');
+            setDetailReturnRefreshKey(prev => prev + 1);
+          }}
           commentsHistory={commentsHistory}
           onAddComment={handleAddComment}
           onSendEmailOtp={handleSendEmailOtp}
