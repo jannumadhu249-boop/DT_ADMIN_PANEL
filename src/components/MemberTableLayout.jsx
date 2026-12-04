@@ -216,7 +216,7 @@ function BankModal({ isOpen, onClose, onSave, bankData, memberName }) {
   const [accountHolderName, setAccountHolderName] = useState('');
   const [routingNumber, setRoutingNumber] = useState('');
   const [accountType, setAccountType] = useState('Checking Account');
-  
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -232,7 +232,7 @@ function BankModal({ isOpen, onClose, onSave, bankData, memberName }) {
       setBankName(bankData.bank_name || bankData.bankName || '');
       setAccountHolderName(bankData.account_holder_name || bankData.account_holder || bankData.accountHolderName || memberName || '');
       setRoutingNumber(bankData.routing_number || bankData.routingNumber || '');
-      
+
       const rawType = bankData.account_type || bankData.accountType || 'Checking Account';
       if (rawType.toLowerCase().includes('sav')) {
         setAccountType('Saving Account');
@@ -475,16 +475,16 @@ function BankModal({ isOpen, onClose, onSave, bankData, memberName }) {
    Note: SSN unmasking does NOT require OTP per user instruction.
 ───────────────────────────────────────────────────────────── */
 const DETAIL_TABS = [
-  { id: 'personal',  label: 'Personal Info',   icon: User },
-  { id: 'spouse',    label: 'Spouse Info',      icon: Users },
-  { id: 'dependent', label: 'Dependent Info',  icon: UserCheck },
-  { id: 'bank',      label: 'Bank Details',    icon: Landmark },
-  { id: 'address',   label: 'Address',         icon: MapPin },
-  { id: 'download',  label: 'Download',        icon: FileDown },
-  { id: 'interview', label: 'Interview',       icon: MessageSquare },
-  { id: 'pay',       label: 'Pay',             icon: CreditCard },
-  { id: 'upload',    label: 'Upload',          icon: UploadCloud },
-  { id: 'fileInfo',  label: 'File Info',       icon: FileText },
+  { id: 'personal', label: 'Personal Info', icon: User },
+  { id: 'spouse', label: 'Spouse Info', icon: Users },
+  { id: 'dependent', label: 'Dependent Info', icon: UserCheck },
+  { id: 'bank', label: 'Bank Details', icon: Landmark },
+  { id: 'address', label: 'Address', icon: MapPin },
+  { id: 'download', label: 'Download', icon: FileDown },
+  { id: 'interview', label: 'Interview', icon: MessageSquare },
+  { id: 'pay', label: 'Pay', icon: CreditCard },
+  { id: 'upload', label: 'Upload', icon: UploadCloud },
+  { id: 'fileInfo', label: 'File Info', icon: FileText },
 ];
 
 const statusColor = (s = '') => {
@@ -515,25 +515,25 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
   const [profileData, setProfileData] = useState(null);
   const [loadingProfile, setLoadingProfile] = useState(false);
 
-    // Payment state (for Pay tab)
-    const [payAmount, setPayAmount] = useState('');
-    const [paymentLoading, setPaymentLoading] = useState(false);
-    const [paymentSuccess, setPaymentSuccess] = useState('');
-    const [paymentError, setPaymentError] = useState('');
+  // Payment state (for Pay tab)
+  const [payAmount, setPayAmount] = useState('');
+  const [paymentLoading, setPaymentLoading] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState('');
+  const [paymentError, setPaymentError] = useState('');
 
-    // Payment alerts are transient: they dismiss themselves so a message from an
-    // earlier attempt is never still on screen when the tab is revisited.
-    useEffect(() => {
-      if (!paymentSuccess) return;
-      const timer = setTimeout(() => setPaymentSuccess(''), 5000);
-      return () => clearTimeout(timer);
-    }, [paymentSuccess]);
+  // Payment alerts are transient: they dismiss themselves so a message from an
+  // earlier attempt is never still on screen when the tab is revisited.
+  useEffect(() => {
+    if (!paymentSuccess) return;
+    const timer = setTimeout(() => setPaymentSuccess(''), 5000);
+    return () => clearTimeout(timer);
+  }, [paymentSuccess]);
 
-    useEffect(() => {
-      if (!paymentError) return;
-      const timer = setTimeout(() => setPaymentError(''), 6000);
-      return () => clearTimeout(timer);
-    }, [paymentError]);
+  useEffect(() => {
+    if (!paymentError) return;
+    const timer = setTimeout(() => setPaymentError(''), 6000);
+    return () => clearTimeout(timer);
+  }, [paymentError]);
 
   // Document Upload State
   const [uploadFile, setUploadFile] = useState(null);
@@ -580,7 +580,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
     'Filed Return For Records': ''
   };
 
-    // Payment handler
+  // Payment handler
   const handlePay = () => {
     if (!payAmount || parseFloat(payAmount) <= 0) {
       setPaymentError('Please enter a valid amount.');
@@ -605,74 +605,74 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
   };
 
   // Add Payment
-const handleAddPayment = async () => {
-  if (!payAmount || parseFloat(payAmount) <= 0) {
-    setPaymentError('Please enter a valid amount.');
-    return;
-  }
-  setPaymentError('');
-  setPaymentLoading(true);
-  setPaymentSuccess('');
+  const handleAddPayment = async () => {
+    if (!payAmount || parseFloat(payAmount) <= 0) {
+      setPaymentError('Please enter a valid amount.');
+      return;
+    }
+    setPaymentError('');
+    setPaymentLoading(true);
+    setPaymentSuccess('');
 
-  try {
-    const token = getAuthToken();
+    try {
+      const token = getAuthToken();
+      const memberId = member._id || member.sNo;
+      const res = await fetch(`${URLS.PayAmount}${memberId}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ amount: parseFloat(payAmount) }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setPaymentSuccess(data.message || 'Payment added successfully!');
+        setPayAmount('');
+        // Refresh payment history
+        fetchPaymentHistory(selectedYearId);
+      } else {
+        setPaymentError(data.message || 'Failed to add payment.');
+      }
+    } catch (err) {
+      console.error('Add payment error:', err);
+      setPaymentError('Network error. Please try again.');
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  // Fetch Payment History
+  const [paymentHistory, setPaymentHistory] = useState([]);
+  const [loadingPaymentHistory, setLoadingPaymentHistory] = useState(false);
+
+  const fetchPaymentHistory = async (targetYearId) => {
     const memberId = member._id || member.sNo;
-    const res = await fetch(`${URLS.PayAmount}${memberId}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ amount: parseFloat(payAmount) }),
-    });
-    const data = await res.json();
-    if (data.success) {
-      setPaymentSuccess(data.message || 'Payment added successfully!');
-      setPayAmount('');
-      // Refresh payment history
-      fetchPaymentHistory(selectedYearId);
-    } else {
-      setPaymentError(data.message || 'Failed to add payment.');
+    if (!memberId) return;
+    const yId = targetYearId !== undefined ? targetYearId : selectedYearId;
+    setLoadingPaymentHistory(true);
+    try {
+      const token = getAuthToken();
+      const queryParam = yId ? `?year_id=${encodeURIComponent(yId)}` : '';
+      const res = await fetch(`${URLS.GetPayList}${memberId}${queryParam}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+      if (data.success) {
+        setPaymentHistory(data.data || []);
+      } else {
+        console.warn('Failed to fetch payment history:', data.message);
+      }
+    } catch (err) {
+      console.error('Fetch payment history error:', err);
+    } finally {
+      setLoadingPaymentHistory(false);
     }
-  } catch (err) {
-    console.error('Add payment error:', err);
-    setPaymentError('Network error. Please try again.');
-  } finally {
-    setPaymentLoading(false);
-  }
-};
-
-// Fetch Payment History
-const [paymentHistory, setPaymentHistory] = useState([]);
-const [loadingPaymentHistory, setLoadingPaymentHistory] = useState(false);
-
-const fetchPaymentHistory = async (targetYearId) => {
-  const memberId = member._id || member.sNo;
-  if (!memberId) return;
-  const yId = targetYearId !== undefined ? targetYearId : selectedYearId;
-  setLoadingPaymentHistory(true);
-  try {
-    const token = getAuthToken();
-    const queryParam = yId ? `?year_id=${encodeURIComponent(yId)}` : '';
-    const res = await fetch(`${URLS.GetPayList}${memberId}${queryParam}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    const data = await res.json();
-    if (data.success) {
-      setPaymentHistory(data.data || []);
-    } else {
-      console.warn('Failed to fetch payment history:', data.message);
-    }
-  } catch (err) {
-    console.error('Fetch payment history error:', err);
-  } finally {
-    setLoadingPaymentHistory(false);
-  }
-};
+  };
 
 
 
@@ -751,7 +751,7 @@ const fetchPaymentHistory = async (targetYearId) => {
       const token = getAuthToken();
       const formData = new FormData();
       formData.append('document', uploadFile);
-      
+
       // Convert string type to ID if needed
       const docTypeIdToSend = DOC_TYPE_MAP[uploadDocTypeId] || uploadDocTypeId;
       formData.append('document_type', docTypeIdToSend);
@@ -808,54 +808,54 @@ const fetchPaymentHistory = async (targetYearId) => {
     );
   }, [member]);
 
-const handleDeleteDoc = async (docId) => {
-  if (!window.confirm('Are you sure you want to delete this document?')) return;
+  const handleDeleteDoc = async (docId) => {
+    if (!window.confirm('Are you sure you want to delete this document?')) return;
 
-  setDeleteLoading(true);
-  setUploadError('');
-  setUploadSuccess('');
+    setDeleteLoading(true);
+    setUploadError('');
+    setUploadSuccess('');
 
-  try {
-    const token = getAuthToken();
-    const memberId = member._id || member.sNo;
+    try {
+      const token = getAuthToken();
+      const memberId = member._id || member.sNo;
 
-    const res = await fetch(`${URLS.DeleteUploads}${docId}`, {
-      method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
+      const res = await fetch(`${URLS.DeleteUploads}${docId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        }
+      });
+
+      const result = await res.json();
+
+      if (res.ok && result.success) {
+        setUploadSuccess('Document deleted successfully.');
+
+        // 1. Remove from adminUploadedDocs list (Upload tab)
+        setAdminUploadedDocs(prev => prev.filter(doc => (doc._id || doc.id) !== docId));
+
+        // 2. Also remove from profileData.documents (if present)
+        setProfileData(prev => ({
+          ...prev,
+          documents: (prev?.documents || []).filter(d => (d._id || d.id) !== docId)
+        }));
+
+        // Optional: re‑fetch both lists to guarantee consistency
+        // await fetchAdminUploadedDocs(memberId);
+        // await fetchMemberProfile(memberId);
+
+        setTimeout(() => setUploadSuccess(''), 4000);
+      } else {
+        setUploadError(result.message || 'Failed to delete document.');
       }
-    });
-
-    const result = await res.json();
-
-    if (res.ok && result.success) {
-      setUploadSuccess('Document deleted successfully.');
-
-      // 1. Remove from adminUploadedDocs list (Upload tab)
-      setAdminUploadedDocs(prev => prev.filter(doc => (doc._id || doc.id) !== docId));
-
-      // 2. Also remove from profileData.documents (if present)
-      setProfileData(prev => ({
-        ...prev,
-        documents: (prev?.documents || []).filter(d => (d._id || d.id) !== docId)
-      }));
-
-      // Optional: re‑fetch both lists to guarantee consistency
-      // await fetchAdminUploadedDocs(memberId);
-      // await fetchMemberProfile(memberId);
-
-      setTimeout(() => setUploadSuccess(''), 4000);
-    } else {
-      setUploadError(result.message || 'Failed to delete document.');
+    } catch (err) {
+      console.error('Delete error:', err);
+      setUploadError(err.message || 'Network error occurred during deletion.');
+    } finally {
+      setDeleteLoading(false);
     }
-  } catch (err) {
-    console.error('Delete error:', err);
-    setUploadError(err.message || 'Network error occurred during deletion.');
-  } finally {
-    setDeleteLoading(false);
-  }
-};
+  };
 
   // File Info (Member Status) State & API Handlers
   const [statusHistory, setStatusHistory] = useState([]);
@@ -866,7 +866,7 @@ const handleDeleteDoc = async (docId) => {
   const [isSubmittingFileInfo, setIsSubmittingFileInfo] = useState(false);
   const [fileInfoSuccessMsg, setFileInfoSuccessMsg] = useState('');
   const [fileInfoErrorMsg, setFileInfoErrorMsg] = useState('');
-  
+
   // const [fileTypeInput, setFileTypeInput] = useState(member.filingType || 'E-Filing');
   // const [statusInput, setStatusInput] = useState(member.status || 'EFA_FC');
   const [commentsInput, setCommentsInput] = useState('');
@@ -893,13 +893,13 @@ const handleDeleteDoc = async (docId) => {
       });
       if (res.ok) {
         const result = await res.json();
-        
+
         if (result.success) {
           const rawHistory = Array.isArray(result.history)
             ? result.history
             : (Array.isArray(result.data)
-                ? result.data
-                : (Array.isArray(result.data?.history) ? result.data.history : []));
+              ? result.data
+              : (Array.isArray(result.data?.history) ? result.data.history : []));
 
           // Sort by creation date, newest first
           const sortedHistory = rawHistory.sort((a, b) => {
@@ -946,12 +946,12 @@ const handleDeleteDoc = async (docId) => {
 
     try {
       const token = getAuthToken();
-      
+
       // Convert status name to code before sending
       const statusCode = toStatusCode(statusInput);
       const currentYear = selectedYearId || uploadYearId || yearId || member?.year_id || member?.raw?.year_id || '';
       const submittedComment = commentsInput.trim();
-      
+
       const payload = {
         file_type: fileTypeInput || member.filingType || '',
         status: statusCode,
@@ -983,7 +983,7 @@ const handleDeleteDoc = async (docId) => {
         setFileInfoSuccessMsg(result.message || 'Member status updated successfully.');
         setTimeout(() => setFileInfoSuccessMsg(''), 4000);
         setCommentsInput('');
-        
+
         // Optimistically add to history so it immediately renders
         const newEntry = {
           ...(result.data || {}),
@@ -996,10 +996,10 @@ const handleDeleteDoc = async (docId) => {
           createdBy: result.data?.createdBy || result.data?.created_by || 'Admin',
           createdAt: result.data?.createdAt || result.data?.created_at || new Date().toISOString()
         };
-        
+
         setStatusHistory(prev => [newEntry, ...prev.filter(item => item._id !== newEntry._id)]);
         console.log('✅ Added new entry to history (optimistic update)');
-        
+
         // Also refresh complete history from server with valid year_id
         if (currentYear) {
           await fetchFileInfoHistory(memberId, currentYear);
@@ -1043,15 +1043,15 @@ const handleDeleteDoc = async (docId) => {
           // Mark documents as admin-uploaded if they have the flag from backend
           const processedData = {
             ...result.data,
-            documents: Array.isArray(result.data.documents) 
+            documents: Array.isArray(result.data.documents)
               ? result.data.documents.map(doc => ({
-                  ...doc,
-                  // Mark as admin upload if backend indicates it, or if it has new_docs flag
-                  isAdminUploaded: doc.isAdminUploaded || doc.new_docs || doc.uploaded_by_admin || doc.admin_upload || false
-                }))
+                ...doc,
+                // Mark as admin upload if backend indicates it, or if it has new_docs flag
+                isAdminUploaded: doc.isAdminUploaded || doc.new_docs || doc.uploaded_by_admin || doc.admin_upload || false
+              }))
               : []
           };
-          
+
           setProfileData(processedData);
         }
       }
@@ -1106,7 +1106,7 @@ const handleDeleteDoc = async (docId) => {
   const handleSaveBankDetails = async (formData) => {
     const memberId = member._id || member.sNo;
     const hasBank = Boolean(profileData?.bankDetails && Object.keys(profileData.bankDetails).length > 0 && (profileData.bankDetails.account_number || profileData.bankDetails.bank_name));
-    
+
     const token = getAuthToken();
     const payload = {
       member_id: memberId,
@@ -1690,7 +1690,7 @@ const handleDeleteDoc = async (docId) => {
                   const isAdmin = doc.new_docs || doc.isAdminUploaded || doc.uploaded_by_admin || doc.admin_upload;
                   return !isAdmin;
                 });
-                
+
                 return memberDocs.length > 0 ? (
                   <div className="table-responsive">
                     <table className="corporate-table">
@@ -1756,8 +1756,8 @@ const handleDeleteDoc = async (docId) => {
             const allInterviews = Array.isArray(interviewSource)
               ? interviewSource
               : (interviewSource && typeof interviewSource === 'object' && Object.keys(interviewSource).length > 0
-                  ? [interviewSource]
-                  : []);
+                ? [interviewSource]
+                : []);
             // Sort by date descending so newest is first
             const sortedInterviews = [...allInterviews].sort((a, b) => {
               const da = new Date(a.consultation_date || a.createdAt || 0);
@@ -1846,7 +1846,7 @@ const handleDeleteDoc = async (docId) => {
           })()}
 
           {/* ── Pay ── */}
-         {activeTab === 'pay' && (
+          {activeTab === 'pay' && (
             <div style={{ border: '1px solid var(--border-light)', padding: '20px', borderRadius: 'var(--radius-sm)', background: '#fff' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid #f1f5f9' }}>
                 <div style={{ background: '#dcfce7', color: '#16a34a', padding: '9px', borderRadius: '8px', display: 'flex' }}>
@@ -1966,15 +1966,27 @@ const handleDeleteDoc = async (docId) => {
                           <td>${p.paid_amount || 0}</td>
                           <td>{p.year_id?.name || p.year || '—'}</td>
                           <td>
-                            <span style={{
-                              padding: '4px 10px',
-                              borderRadius: '12px',
-                              fontSize: '11px',
-                              fontWeight: '600',
-                              background: p.status === 1 ? '#dcfce7' : '#fef3c7',
-                              color: p.status === 1 ? '#15803d' : '#92400e',
-                            }}>
-                              {p.status === 1 ? 'Paid' : 'Pending'}
+                            <span
+                              style={{
+                                padding: '4px 10px',
+                                borderRadius: '12px',
+                                fontSize: '11px',
+                                fontWeight: '600',
+                                background:
+                                  p.payment_status === 'SUCCESS'
+                                    ? '#dcfce7'
+                                    : p.payment_status === 'CANCELLED'
+                                      ? '#fee2e2'
+                                      : '#fef3c7',
+                                color:
+                                  p.payment_status === 'SUCCESS'
+                                    ? '#15803d'
+                                    : p.payment_status === 'CANCELLED'
+                                      ? '#b91c1c'
+                                      : '#92400e',
+                              }}
+                            >
+                              {p.payment_status || 'PENDING'}
                             </span>
                           </td>
                           <td>{p.createdAt ? formatDate(p.createdAt) : '—'}</td>
@@ -2183,299 +2195,299 @@ const handleDeleteDoc = async (docId) => {
                 </div>
               </form>
 
-            {/* Admin Uploaded Documents List */}
-            {loadingAdminDocs ? (
-              <div style={{ padding: '15px', textAlign: 'center', color: '#0076a3' }}>
-                <Loader2 size={18} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
-                Loading admin documents...
-              </div>
-            ) : adminUploadedDocs.length > 0 ? (
-              <div style={{ marginTop: '30px', paddingTop: '20px', borderTop: '1px solid #f1f5f9' }}>
-                <h4 style={{ fontWeight: 'bold', fontSize: '14px', color: '#0f172a', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ background: '#fff7ed', color: '#ea580c', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>ADMIN UPLOADS</span>
-                  Admin Uploaded Documents History ({adminUploadedDocs.length})
-                </h4>
-                <div className="table-responsive">
-                  <table className="corporate-table">
-                    <thead>
-                      <tr>
-                        <th>S.NO</th>
-                        <th>DOCUMENT TYPE</th>
-                        <th>FILE NAME</th>
-                        <th>FILE SIZE</th>
-                        <th>UPLOADED DATE</th>
-                        <th>ACTION</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {adminUploadedDocs.map((doc, i) => {
-                        const docName = doc.document_type || doc.original_name || doc.file_name || 'Document';
-                        const fileName = doc.original_name || doc.file_name || '—';
-                        const sizeStr = doc.file_size ? `${(doc.file_size / 1024).toFixed(1)} KB` : '—';
-                        const uploadDate = doc.createdAt ? formatDate(doc.createdAt) : '—';
-                        const fileUrl = doc.file_path
-                          ? (doc.file_path.startsWith('http') ? doc.file_path : `${URLS.ImageUrl}${doc.file_path}`)
-                          : null;
-                        return (
-                          <tr key={doc._id || i}>
-                            <td>{i + 1}</td>
-                            <td style={{ fontWeight: '600', color: '#0f172a' }}>{docName}</td>
-                            <td style={{ fontSize: '12px', color: '#475569' }}>{fileName}</td>
-                            <td style={{ fontSize: '12px', color: '#64748b' }}>{sizeStr}</td>
-                            <td style={{ fontSize: '12px', color: '#64748b' }}>{uploadDate}</td>
-                            <td style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                              {/* View/Preview button */}
-                              {fileUrl ? (
-                                <a
-                                  href={fileUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  title="View Document"
+              {/* Admin Uploaded Documents List */}
+              {loadingAdminDocs ? (
+                <div style={{ padding: '15px', textAlign: 'center', color: '#0076a3' }}>
+                  <Loader2 size={18} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
+                  Loading admin documents...
+                </div>
+              ) : adminUploadedDocs.length > 0 ? (
+                <div style={{ marginTop: '30px', paddingTop: '20px', borderTop: '1px solid #f1f5f9' }}>
+                  <h4 style={{ fontWeight: 'bold', fontSize: '14px', color: '#0f172a', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ background: '#fff7ed', color: '#ea580c', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>ADMIN UPLOADS</span>
+                    Admin Uploaded Documents History ({adminUploadedDocs.length})
+                  </h4>
+                  <div className="table-responsive">
+                    <table className="corporate-table">
+                      <thead>
+                        <tr>
+                          <th>S.NO</th>
+                          <th>DOCUMENT TYPE</th>
+                          <th>FILE NAME</th>
+                          <th>FILE SIZE</th>
+                          <th>UPLOADED DATE</th>
+                          <th>ACTION</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {adminUploadedDocs.map((doc, i) => {
+                          const docName = doc.document_type || doc.original_name || doc.file_name || 'Document';
+                          const fileName = doc.original_name || doc.file_name || '—';
+                          const sizeStr = doc.file_size ? `${(doc.file_size / 1024).toFixed(1)} KB` : '—';
+                          const uploadDate = doc.createdAt ? formatDate(doc.createdAt) : '—';
+                          const fileUrl = doc.file_path
+                            ? (doc.file_path.startsWith('http') ? doc.file_path : `${URLS.ImageUrl}${doc.file_path}`)
+                            : null;
+                          return (
+                            <tr key={doc._id || i}>
+                              <td>{i + 1}</td>
+                              <td style={{ fontWeight: '600', color: '#0f172a' }}>{docName}</td>
+                              <td style={{ fontSize: '12px', color: '#475569' }}>{fileName}</td>
+                              <td style={{ fontSize: '12px', color: '#64748b' }}>{sizeStr}</td>
+                              <td style={{ fontSize: '12px', color: '#64748b' }}>{uploadDate}</td>
+                              <td style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                                {/* View/Preview button */}
+                                {fileUrl ? (
+                                  <a
+                                    href={fileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    title="View Document"
+                                    style={{
+                                      padding: '4px 10px', fontSize: '12px', border: '1px solid #bae6fd',
+                                      background: '#e0f2fe', color: '#0369a1', borderRadius: '4px',
+                                      cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px',
+                                      fontWeight: '600', textDecoration: 'none'
+                                    }}
+                                  >
+                                    <Eye size={13} />
+                                  </a>
+                                ) : (
+                                  <span style={{ fontSize: '11px', color: '#94a3b8' }}>No file</span>
+                                )}
+                                {/* Delete button */}
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteDoc(doc._id || i)}
                                   style={{
-                                    padding: '4px 10px', fontSize: '12px', border: '1px solid #bae6fd',
-                                    background: '#e0f2fe', color: '#0369a1', borderRadius: '4px',
+                                    padding: '4px 10px', fontSize: '12px', border: '1px solid #fecaca',
+                                    background: '#fef2f2', color: '#dc2626', borderRadius: '4px',
                                     cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px',
-                                    fontWeight: '600', textDecoration: 'none'
+                                    fontWeight: '600'
                                   }}
                                 >
-                                  <Eye size={13} />
-                                </a>
-                              ) : (
-                                <span style={{ fontSize: '11px', color: '#94a3b8' }}>No file</span>
-                              )}
-                              {/* Delete button */}
-                              <button
-                                type="button"
-                                onClick={() => handleDeleteDoc(doc._id || i)}
-                                style={{
-                                  padding: '4px 10px', fontSize: '12px', border: '1px solid #fecaca',
-                                  background: '#fef2f2', color: '#dc2626', borderRadius: '4px',
-                                  cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '4px',
-                                  fontWeight: '600'
-                                }}
-                              >
-                                {deleteLoading ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                                  {deleteLoading ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+
+
+        {/* ── File Info (Member Status & History) ── */}
+        {activeTab === 'fileInfo' && (
+          <div className="file-info-view" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            <form onSubmit={handleCreateFileInfoStatus} style={{ border: '1px solid var(--border-light)', padding: '24px', borderRadius: 'var(--radius-sm)', background: '#fff' }}>
+              {/* File Info Header */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
+                <div style={{ background: '#f1f5f9', color: '#0076a3', padding: '9px', borderRadius: '8px', display: 'flex' }}>
+                  <FileText size={20} />
+                </div>
+                <div>
+                  <h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '15px', color: '#0f172a' }}>File Information & Workflow Status</h4>
+                  <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Update administrative filing status and record status notes</p>
                 </div>
               </div>
-            ) : null}
-          </div>
-        )}
-            </div>
-  
 
-          {/* ── File Info (Member Status & History) ── */}
-          {activeTab === 'fileInfo' && (
-            <div className="file-info-view" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-              <form onSubmit={handleCreateFileInfoStatus} style={{ border: '1px solid var(--border-light)', padding: '24px', borderRadius: 'var(--radius-sm)', background: '#fff' }}>
-                {/* File Info Header */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
-                  <div style={{ background: '#f1f5f9', color: '#0076a3', padding: '9px', borderRadius: '8px', display: 'flex' }}>
-                    <FileText size={20} />
+              {fileInfoSuccessMsg && (
+                <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <CheckCircle size={16} style={{ flexShrink: 0 }} /> {fileInfoSuccessMsg}
                   </div>
-                  <div>
-                    <h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '15px', color: '#0f172a' }}>File Information & Workflow Status</h4>
-                    <p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Update administrative filing status and record status notes</p>
-                  </div>
+                  <button type="button" onClick={() => setFileInfoSuccessMsg('')} style={{ background: 'none', border: 'none', color: '#047857', cursor: 'pointer', padding: '2px' }}>
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+              {fileInfoErrorMsg && (
+                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+                  ⚠️ {fileInfoErrorMsg}
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
+                {/* File No */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>File No</label>
+                  <input type="text" className="search-input-box" style={{ width: '100%', background: '#f8fafc', color: '#64748b', cursor: 'not-allowed' }} value={member.fileNo} disabled />
                 </div>
 
-                {fileInfoSuccessMsg && (
-                  <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                      <CheckCircle size={16} style={{ flexShrink: 0 }} /> {fileInfoSuccessMsg}
-                    </div>
-                    <button type="button" onClick={() => setFileInfoSuccessMsg('')} style={{ background: 'none', border: 'none', color: '#047857', cursor: 'pointer', padding: '2px' }}>
-                      <X size={14} />
-                    </button>
-                  </div>
-                )}
-                {fileInfoErrorMsg && (
-                  <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
-                    ⚠️ {fileInfoErrorMsg}
-                  </div>
-                )}
-
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' }}>
-                  {/* File No */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>File No</label>
-                    <input type="text" className="search-input-box" style={{ width: '100%', background: '#f8fafc', color: '#64748b', cursor: 'not-allowed' }} value={member.fileNo} disabled />
-                  </div>
-
-                  {/* Filing Type */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>Filing Type <span style={{ color: '#dc2626' }}>*</span></label>
-                    <select
-                      className="search-input-box"
-                      style={{ width: '100%', background: '#fff' }}
-                      value={fileTypeInput}
-                      onChange={e => setFileTypeInput(e.target.value)}
-                    >
-                      <option value="E-Filing">E-Filing</option>
-                      <option value="Paper Filing">Paper Filing</option>
-                    </select>
-                  </div>
-
-                  {/* File Status */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>File Status <span style={{ color: '#dc2626' }}>*</span></label>
-                    <StatusDropdown
-                      className="search-input-box"
-                      style={{ width: '100%' }}
-                      value={statusInput}
-                      options={WORKFLOW_STATUSES}
-                      onChange={setStatusInput}
-                      ariaLabel="File Status"
-                    />
-                  </div>
-                </div>
-
-                {/* Comments Textarea */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '18px' }}>
-                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>Comments</label>
-                  <textarea
-                    rows="4"
+                {/* Filing Type */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>Filing Type <span style={{ color: '#dc2626' }}>*</span></label>
+                  <select
                     className="search-input-box"
-                    style={{ width: '100%', height: 'auto', fontFamily: 'inherit', padding: '10px' }}
-                    placeholder="Enter administrative workflow update comments..."
-                    value={commentsInput}
-                    onChange={e => setCommentsInput(e.target.value)}
-                  // required
+                    style={{ width: '100%', background: '#fff' }}
+                    value={fileTypeInput}
+                    onChange={e => setFileTypeInput(e.target.value)}
+                  >
+                    <option value="E-Filing">E-Filing</option>
+                    <option value="Paper Filing">Paper Filing</option>
+                  </select>
+                </div>
+
+                {/* File Status */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>File Status <span style={{ color: '#dc2626' }}>*</span></label>
+                  <StatusDropdown
+                    className="search-input-box"
+                    style={{ width: '100%' }}
+                    value={statusInput}
+                    options={WORKFLOW_STATUSES}
+                    onChange={setStatusInput}
+                    ariaLabel="File Status"
                   />
                 </div>
+              </div>
 
-                {/* Submit & Reset Buttons */}
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    style={{ padding: '8px 20px', fontWeight: '600' }}
-                    onClick={() => {
-                      setCommentsInput('');
-                      setStatusInput(
-                        toDisplayStatus(member.raw?.filestatus || member.status) || 'Registered Users'
-                      );
-                      setFileTypeInput(member.filingType || 'E-Filing');
-                      setFileInfoErrorMsg('');
-                    }}
-                  >
-                    Reset
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isSubmittingFileInfo}
-                    style={{
-                      background: '#0076a3', padding: '8px 22px', border: 'none', fontWeight: '600',
-                      color: '#fff', borderRadius: '6px', cursor: isSubmittingFileInfo ? 'not-allowed' : 'pointer',
-                      opacity: isSubmittingFileInfo ? 0.6 : 1,
-                      display: 'flex', alignItems: 'center', gap: '6px'
-                    }}
-                  >
-                    {isSubmittingFileInfo ? <Loader2 size={15} style={{ animation: 'spin 1s linear infinite' }} /> : null}
-                    {isSubmittingFileInfo ? 'Submitting...' : 'Submit Update'}
-                  </button>
+              {/* Comments Textarea */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginBottom: '18px' }}>
+                <label style={{ fontSize: '12px', fontWeight: 'bold', color: '#334155' }}>Comments</label>
+                <textarea
+                  rows="4"
+                  className="search-input-box"
+                  style={{ width: '100%', height: 'auto', fontFamily: 'inherit', padding: '10px' }}
+                  placeholder="Enter administrative workflow update comments..."
+                  value={commentsInput}
+                  onChange={e => setCommentsInput(e.target.value)}
+                // required
+                />
+              </div>
+
+              {/* Submit & Reset Buttons */}
+              <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ padding: '8px 20px', fontWeight: '600' }}
+                  onClick={() => {
+                    setCommentsInput('');
+                    setStatusInput(
+                      toDisplayStatus(member.raw?.filestatus || member.status) || 'Registered Users'
+                    );
+                    setFileTypeInput(member.filingType || 'E-Filing');
+                    setFileInfoErrorMsg('');
+                  }}
+                >
+                  Reset
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingFileInfo}
+                  style={{
+                    background: '#0076a3', padding: '8px 22px', border: 'none', fontWeight: '600',
+                    color: '#fff', borderRadius: '6px', cursor: isSubmittingFileInfo ? 'not-allowed' : 'pointer',
+                    opacity: isSubmittingFileInfo ? 0.6 : 1,
+                    display: 'flex', alignItems: 'center', gap: '6px'
+                  }}
+                >
+                  {isSubmittingFileInfo ? <Loader2 size={15} style={{ animation: 'spin 1s linear infinite' }} /> : null}
+                  {isSubmittingFileInfo ? 'Submitting...' : 'Submit Update'}
+                </button>
+              </div>
+            </form>
+
+            {/* Status History Table */}
+            <div style={{ border: '1px solid var(--border-light)', padding: '20px', borderRadius: 'var(--radius-sm)', background: '#fff', position: 'relative' }}>
+              {/* Loading Overlay */}
+              {loadingFileInfo && (
+                <div style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  background: 'rgba(255, 255, 255, 0.85)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  zIndex: 10,
+                  borderRadius: 'var(--radius-sm)'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0076a3', fontSize: '13px', fontWeight: '600' }}>
+                    <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} />
+                    Refreshing history...
+                  </div>
                 </div>
-              </form>
+              )}
 
-              {/* Status History Table */}
-              <div style={{ border: '1px solid var(--border-light)', padding: '20px', borderRadius: 'var(--radius-sm)', background: '#fff', position: 'relative' }}>
-                {/* Loading Overlay */}
-                {loadingFileInfo && (
-                  <div style={{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    background: 'rgba(255, 255, 255, 0.85)',
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+                <h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '14px', color: '#0f172a' }}>
+                  Status History & Activity Log ({statusHistory.length})
+                </h4>
+                <button
+                  onClick={() => fetchFileInfoHistory(member._id || member.sNo, selectedYearId)}
+                  disabled={loadingFileInfo}
+                  style={{
+                    border: '1px solid #cbd5e1',
+                    background: '#fff',
+                    padding: '6px 12px',
+                    borderRadius: '6px',
+                    fontSize: '12px',
+                    fontWeight: '500',
+                    color: '#475569',
+                    cursor: loadingFileInfo ? 'not-allowed' : 'pointer',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'center',
-                    zIndex: 10,
-                    borderRadius: 'var(--radius-sm)'
-                  }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0076a3', fontSize: '13px', fontWeight: '600' }}>
-                      <Loader2 size={18} style={{ animation: 'spin 1s linear infinite' }} />
-                      Refreshing history...
-                    </div>
-                  </div>
-                )}
-                
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-                  <h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '14px', color: '#0f172a' }}>
-                    Status History & Activity Log ({statusHistory.length})
-                  </h4>
-                  <button
-                    onClick={() => fetchFileInfoHistory(member._id || member.sNo, selectedYearId)}
-                    disabled={loadingFileInfo}
-                    style={{
-                      border: '1px solid #cbd5e1',
-                      background: '#fff',
-                      padding: '6px 12px',
-                      borderRadius: '6px',
-                      fontSize: '12px',
-                      fontWeight: '500',
-                      color: '#475569',
-                      cursor: loadingFileInfo ? 'not-allowed' : 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '6px',
-                      opacity: loadingFileInfo ? 0.5 : 1
-                    }}
-                  >
-                    <RefreshCw size={14} style={{ animation: loadingFileInfo ? 'spin 1s linear infinite' : 'none' }} />
-                    Refresh
-                  </button>
-                </div>
+                    gap: '6px',
+                    opacity: loadingFileInfo ? 0.5 : 1
+                  }}
+                >
+                  <RefreshCw size={14} style={{ animation: loadingFileInfo ? 'spin 1s linear infinite' : 'none' }} />
+                  Refresh
+                </button>
+              </div>
 
-                <div className="table-responsive">
-                  <table className="corporate-table" style={{ width: '100%' }}>
-                    <thead>
-                      <tr>
-                        <th style={{ width: '70px', textAlign: 'center' }}>S.No</th>
-                        <th style={{ width: '150px', whiteSpace: 'nowrap' }}>Filing Type</th>
-                        <th style={{ width: '190px', whiteSpace: 'nowrap' }}>Status</th>
-                        <th style={{ minWidth: '250px' }}>Comments</th>
-                        <th style={{ width: '150px', whiteSpace: 'nowrap' }}>Created By</th>
-                        <th style={{ width: '180px', whiteSpace: 'nowrap' }}>Date & Time</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {statusHistory.length > 0 ? (
-                        (() => {
-                          const fileInfoStartIndex = (fileInfoPage - 1) * fileInfoLimit;
-                          const paginatedStatusHistory = statusHistory.slice(fileInfoStartIndex, fileInfoStartIndex + fileInfoLimit);
-                          return paginatedStatusHistory.map((c, i) => {
-                            const fullComment = (c.comments || c.comment || c.description || c.notes || '').trim();
-                            const displayStatus = toDisplayStatus(c.status || c.status_name, '—');
-                            const isCompletion = toStatusCode(c.status || c.status_name) === 'EFA_FC';
-                            return (
-                              <tr key={c._id || i}>
-                                <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>{fileInfoStartIndex + i + 1}</td>
-                                <td style={{ fontWeight: '500', whiteSpace: 'nowrap' }}>{c.file_type || member.filingType || '—'}</td>
-                                <td style={{ whiteSpace: 'nowrap' }}>
-                                  <span style={{
-                                    background: (isCompletion || displayStatus.includes('Complete')) ? '#ecfdf5' : '#f0f9ff',
-                                    color: (isCompletion || displayStatus.includes('Complete')) ? '#047857' : '#0369a1',
-                                    border: '1px solid #bae6fd',
-                                    padding: '3px 8px',
-                                    borderRadius: '12px',
-                                    fontSize: '11px',
-                                    fontWeight: '600',
-                                    display: 'inline-block'
-                                  }}>
-                                    {displayStatus}
-                                  </span>
-                                </td>
-                                <td style={{ color: '#334155', maxWidth: '260px', overflow: 'hidden', verticalAlign: 'middle' }}>
-                                  <CommentCell text={fullComment} onView={(text) => setCommentPopup({ text })} />
-                                </td>
+              <div className="table-responsive">
+                <table className="corporate-table" style={{ width: '100%' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ width: '70px', textAlign: 'center' }}>S.No</th>
+                      <th style={{ width: '150px', whiteSpace: 'nowrap' }}>Filing Type</th>
+                      <th style={{ width: '190px', whiteSpace: 'nowrap' }}>Status</th>
+                      <th style={{ minWidth: '250px' }}>Comments</th>
+                      <th style={{ width: '150px', whiteSpace: 'nowrap' }}>Created By</th>
+                      <th style={{ width: '180px', whiteSpace: 'nowrap' }}>Date & Time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {statusHistory.length > 0 ? (
+                      (() => {
+                        const fileInfoStartIndex = (fileInfoPage - 1) * fileInfoLimit;
+                        const paginatedStatusHistory = statusHistory.slice(fileInfoStartIndex, fileInfoStartIndex + fileInfoLimit);
+                        return paginatedStatusHistory.map((c, i) => {
+                          const fullComment = (c.comments || c.comment || c.description || c.notes || '').trim();
+                          const displayStatus = toDisplayStatus(c.status || c.status_name, '—');
+                          const isCompletion = toStatusCode(c.status || c.status_name) === 'EFA_FC';
+                          return (
+                            <tr key={c._id || i}>
+                              <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>{fileInfoStartIndex + i + 1}</td>
+                              <td style={{ fontWeight: '500', whiteSpace: 'nowrap' }}>{c.file_type || member.filingType || '—'}</td>
+                              <td style={{ whiteSpace: 'nowrap' }}>
+                                <span style={{
+                                  background: (isCompletion || displayStatus.includes('Complete')) ? '#ecfdf5' : '#f0f9ff',
+                                  color: (isCompletion || displayStatus.includes('Complete')) ? '#047857' : '#0369a1',
+                                  border: '1px solid #bae6fd',
+                                  padding: '3px 8px',
+                                  borderRadius: '12px',
+                                  fontSize: '11px',
+                                  fontWeight: '600',
+                                  display: 'inline-block'
+                                }}>
+                                  {displayStatus}
+                                </span>
+                              </td>
+                              <td style={{ color: '#334155', maxWidth: '260px', overflow: 'hidden', verticalAlign: 'middle' }}>
+                                <CommentCell text={fullComment} onView={(text) => setCommentPopup({ text })} />
+                              </td>
                               <td style={{ fontSize: '12px', color: '#64748b', whiteSpace: 'nowrap' }}>{c.createdBy || c.created_by || 'Admin'}</td>
                               <td style={{ color: 'var(--text-muted)', fontSize: '12px', whiteSpace: 'nowrap' }}>
                                 {formatDateTime(c.createdAt || c.created_at || c.dateTime || c.date || c.updatedAt)}
@@ -2485,37 +2497,37 @@ const handleDeleteDoc = async (docId) => {
                         });
                       })()
                     ) : (
-                        <tr>
-                          <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#94a3b8' }}>
-                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-                              <FileText size={32} color="#cbd5e1" />
-                              <p style={{ margin: 0, fontSize: '13px', fontWeight: '500' }}>No status history available yet</p>
-                              <p style={{ margin: 0, fontSize: '11px' }}>Submit an update above to create the first entry</p>
-                            </div>
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                {statusHistory.length > 0 && (
-                  <div style={{ marginTop: '16px' }}>
-                    <Pagination
-                      currentPage={fileInfoPage}
-                      totalPages={Math.ceil(statusHistory.length / fileInfoLimit) || 1}
-                      totalRecords={statusHistory.length}
-                      limit={fileInfoLimit}
-                      count={Math.min(statusHistory.length - (fileInfoPage - 1) * fileInfoLimit, fileInfoLimit)}
-                      onPageChange={(p) => setFileInfoPage(p)}
-                    />
-                  </div>
-                )}
+                      <tr>
+                        <td colSpan="6" style={{ textAlign: 'center', padding: '30px', color: '#94a3b8' }}>
+                          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+                            <FileText size={32} color="#cbd5e1" />
+                            <p style={{ margin: 0, fontSize: '13px', fontWeight: '500' }}>No status history available yet</p>
+                            <p style={{ margin: 0, fontSize: '11px' }}>Submit an update above to create the first entry</p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
-            </div>
-          )}
 
-        </div>
+              {statusHistory.length > 0 && (
+                <div style={{ marginTop: '16px' }}>
+                  <Pagination
+                    currentPage={fileInfoPage}
+                    totalPages={Math.ceil(statusHistory.length / fileInfoLimit) || 1}
+                    totalRecords={statusHistory.length}
+                    limit={fileInfoLimit}
+                    count={Math.min(statusHistory.length - (fileInfoPage - 1) * fileInfoLimit, fileInfoLimit)}
+                    onPageChange={(p) => setFileInfoPage(p)}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+      </div>
       {/* </div> */}
 
       {/* ── Comment Full-View Popup ── */}
@@ -2688,7 +2700,7 @@ export default function MemberTableLayout({
   // Password Protection State
   const [passwordPromptOpen, setPasswordPromptOpen] = useState(false);
   const [pendingDownloadType, setPendingDownloadType] = useState(null);
-  
+
   // Password state - stores verified password for this session
   const [downloadPassword, setDownloadPassword] = useState(() => {
     return sessionStorage.getItem('verifiedExportPassword') || '';
@@ -2770,107 +2782,107 @@ export default function MemberTableLayout({
 
   // Fetch registered members from backend API
   useEffect(() => {
-  let isMounted = true;
-  const abortController = new AbortController();
+    let isMounted = true;
+    const abortController = new AbortController();
 
-  const fetchMembers = async () => {
-    // Guard: do not fetch until activeYearId is set
-    if (!activeYearId) return;
+    const fetchMembers = async () => {
+      // Guard: do not fetch until activeYearId is set
+      if (!activeYearId) return;
 
-    setLoading(true);
-    setApiError('');
-    try {
-      const token = getAuthToken();
-      const filterPayload = statusCode === 'all'
-        ? (activeSubTab === 'New' ? 'new' : (activeSubTab === 'Modified' ? 'modified' : ''))
-        : (activeSubTab === 'Modified' ? 'modified' : 'new');
+      setLoading(true);
+      setApiError('');
+      try {
+        const token = getAuthToken();
+        const filterPayload = statusCode === 'all'
+          ? (activeSubTab === 'New' ? 'new' : (activeSubTab === 'Modified' ? 'modified' : ''))
+          : (activeSubTab === 'Modified' ? 'modified' : 'new');
 
-      const payload = {
-        page: pagination.currentPage,
-        limit: 20,
-        search: searchTerm || "",
-        year_id: activeYearId,
-        filestatus: statusCode === 'all' || !statusCode ? 'all' : statusCode,
-        filter: filterPayload,
-        status_date: filterDate || ""
-      };
+        const payload = {
+          page: pagination.currentPage,
+          limit: 20,
+          search: searchTerm || "",
+          year_id: activeYearId,
+          filestatus: statusCode === 'all' || !statusCode ? 'all' : statusCode,
+          filter: filterPayload,
+          status_date: filterDate || ""
+        };
 
-      const response = await fetch(URLS.GetAllRegistred, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(payload),
-        signal: abortController.signal,
-      });
+        const response = await fetch(URLS.GetAllRegistred, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload),
+          signal: abortController.signal,
+        });
 
-      if (!response.ok) {
-        throw new Error(`API error: ${response.status}`);
-      }
-
-      const result = await response.json();
-      if (isMounted && result.success) {
-        setIsApiLoaded(true);
-        setCounts(result.counts || {});
-        if (result.pagination) {
-          setPagination(result.pagination);
+        if (!response.ok) {
+          throw new Error(`API error: ${response.status}`);
         }
-        if (Array.isArray(result.data)) {
-          const mapped = result.data.map(item => ({
-            _id: item._id,
-            sNo: item._id,
-            name: `${item.first_name || ''} ${item.last_name || ''}`.trim() || 'N/A',
-            fileNo: item.file_no ? String(item.file_no) : 'N/A',
-            filingType: item.file_type || item.file_type || 'E-Filing',
-            email: item.email || '',
-            regDate: item.date_created ? formatDateTimeIST(item.date_created, '') : '',
-            status: toDisplayStatus(item.filestatus || item.filestatus_name) || 'Registered Users',
-            statusDate: item.date_updated ? formatDateTimeIST(item.date_updated, '') : '',
-            year: item.year?.name ? String(item.year.name) : numericYear,
-            raw: item
-          }));
-          setApiMembers(mapped);
-        } else {
+
+        const result = await response.json();
+        if (isMounted && result.success) {
+          setIsApiLoaded(true);
+          setCounts(result.counts || {});
+          if (result.pagination) {
+            setPagination(result.pagination);
+          }
+          if (Array.isArray(result.data)) {
+            const mapped = result.data.map(item => ({
+              _id: item._id,
+              sNo: item._id,
+              name: `${item.first_name || ''} ${item.last_name || ''}`.trim() || 'N/A',
+              fileNo: item.file_no ? String(item.file_no) : 'N/A',
+              filingType: item.file_type || item.file_type || 'E-Filing',
+              email: item.email || '',
+              regDate: item.date_created ? formatDateTimeIST(item.date_created, '') : '',
+              status: toDisplayStatus(item.filestatus || item.filestatus_name) || 'Registered Users',
+              statusDate: item.date_updated ? formatDateTimeIST(item.date_updated, '') : '',
+              year: item.year?.name ? String(item.year.name) : numericYear,
+              raw: item
+            }));
+            setApiMembers(mapped);
+          } else {
+            setApiMembers([]);
+          }
+        } else if (isMounted) {
+          setApiError(result.message || 'Failed to fetch members.');
           setApiMembers([]);
         }
-      } else if (isMounted) {
-        setApiError(result.message || 'Failed to fetch members.');
-        setApiMembers([]);
+      } catch (err) {
+        if (err.name !== 'AbortError' && isMounted) {
+          console.error('Fetch members error:', err);
+          setApiError(err.message);
+          setApiMembers([]);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
       }
-    } catch (err) {
-      if (err.name !== 'AbortError' && isMounted) {
-        console.error('Fetch members error:', err);
-        setApiError(err.message);
-        setApiMembers([]);
-      }
-    } finally {
-      if (isMounted) setLoading(false);
+    };
+
+    fetchMembers();
+    return () => {
+      isMounted = false;
+      abortController.abort();
+    };
+  }, [
+    activeYearId,
+    statusCode,
+    activeSubTab,
+    searchTerm,
+    filterDate,
+    pagination.currentPage,
+    refreshKey,
+    detailReturnRefreshKey,
+  ]);
+
+  // Close detail view when any list filter changes
+  useEffect(() => {
+    if (selectedMember) {
+      setSelectedMember(null);
     }
-  };
-
-  fetchMembers();
-  return () => {
-    isMounted = false;
-    abortController.abort();
-  };
-}, [
-  activeYearId,
-  statusCode,
-  activeSubTab,
-  searchTerm,
-  filterDate,
-  pagination.currentPage,
-  refreshKey,
-  detailReturnRefreshKey,
-]);
-
-// Close detail view when any list filter changes
-useEffect(() => {
-  if (selectedMember) {
-    setSelectedMember(null);
-  }
-}, [statusCode, numericYear, activeSubTab, searchTerm, filterDate]);
+  }, [statusCode, numericYear, activeSubTab, searchTerm, filterDate]);
 
   // Determine list to display (never load static mock data)
   const displayMembers = apiMembers;
@@ -2964,7 +2976,7 @@ useEffect(() => {
         alert("No member records found to export.");
         return;
       }
-      
+
       // Prepare data for Excel
       const excelData = blobOrUrl.map(item => ({
         'File No': item.file_no || '',
@@ -2984,16 +2996,16 @@ useEffect(() => {
         'Date Created': item.date_created ? formatDate(item.date_created, '') : '',
         'Date Updated': item.date_updated ? formatDate(item.date_updated, '') : ''
       }));
-      
+
       // Create workbook and worksheet
       const ws = XLSX.utils.json_to_sheet(excelData);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Members');
-      
+
       // Generate Excel file
       const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
       const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      
+
       // Download
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -3011,13 +3023,13 @@ useEffect(() => {
         const hashIndex = cleanUrl.indexOf('#');
         cleanUrl = cleanUrl.substring(0, hashIndex);
       }
-      
+
       // Make URL absolute if needed
       let fullUrl = cleanUrl;
       if (!fullUrl.startsWith('http://') && !fullUrl.startsWith('https://') && !fullUrl.startsWith('blob:') && !fullUrl.startsWith('data:')) {
         fullUrl = `${URLS.Base}${fullUrl.startsWith('/') ? fullUrl.slice(1) : fullUrl}`;
       }
-      
+
       // Fetch the file and download it
       fetch(fullUrl)
         .then(response => {
@@ -3093,7 +3105,7 @@ useEffect(() => {
       console.warn('⛔ Unauthorized: You do not have permission to export previous year members.');
       return;
     }
-    
+
     try {
       const token = getAuthToken();
       const payload = {
@@ -3121,23 +3133,23 @@ useEffect(() => {
 
       const contentType = res.headers.get("content-type") || "";
       // console.log('📋 Content-Type:', contentType);
-      
+
       if (contentType.includes("application/json")) {
         const result = await res.json();
-        
+
         if (!result.success) {
           console.error('❌ Export failed:', result.message);
           return;
         }
-        
+
         // Check if data is empty
         if (Array.isArray(result.data) && result.data.length === 0) {
           // console.warn('⚠️ No data returned from API');
           return;
         }
-        
+
         const filePath = result.data?.url || result.data?.file || result.data?.filePath || result.download_url || result.file_path || result.file;
-        
+
         if (typeof filePath === 'string' && filePath.length > 0) {
           triggerFileDownload(filePath, `previous_members_except_current.xlsx`);
         } else if (Array.isArray(result.data) && result.data.length > 0) {
@@ -3148,11 +3160,11 @@ useEffect(() => {
         }
       } else {
         const rawBlob = await res.blob();
-        
+
         if (rawBlob.size === 0) {
           return;
         }
-        
+
         const excelBlob = new Blob([rawBlob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         triggerFileDownload(excelBlob, `previous_members_except_current.xlsx`);
       }
@@ -3203,9 +3215,9 @@ useEffect(() => {
         if (Array.isArray(result.data) && result.data.length === 0) {
           return;
         }
-        
+
         const filePath = result.data?.url || result.data?.file || result.data?.filePath || result.download_url || result.file_path || result.file;
-        
+
         if (typeof filePath === 'string' && filePath.length > 0) {
           triggerFileDownload(filePath, `current_year_members.xlsx`);
         } else if (Array.isArray(result.data) && result.data.length > 0) {
@@ -3215,11 +3227,11 @@ useEffect(() => {
         }
       } else {
         const rawBlob = await res.blob();
-        
+
         if (rawBlob.size === 0) {
           return;
         }
-        
+
         const excelBlob = new Blob([rawBlob], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         triggerFileDownload(excelBlob, `current_year_members.xlsx`);
       }
@@ -3272,16 +3284,16 @@ useEffect(() => {
       <div className="header-section" style={{ display: 'flex', justifyContent: 'space-between', flexWrap: "wrap", alignItems: 'center', gap: "12px", borderBottom: '1px solid var(--border-light)', paddingBottom: '12px', marginBottom: '20px' }}>
         <h2 style={{ fontSize: '18px', fontWeight: 'bold', margin: 0 }}>{title}</h2>
         {/* <div className="filter-right-inputs"> */}
-         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', maxWidth: '220px' }}>
-          <input
-            type="text"
-            className="search-input-box"
-            placeholder="Search members..."
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
-          <Search
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+          <div style={{ position: 'relative', maxWidth: '220px' }}>
+            <input
+              type="text"
+              className="search-input-box"
+              placeholder="Search members..."
+              value={searchTerm}
+              onChange={e => setSearchTerm(e.target.value)}
+            />
+            <Search
               size={16}
               style={{
                 position: 'absolute',
@@ -3292,18 +3304,18 @@ useEffect(() => {
                 pointerEvents: 'none',
               }}
             />
-        </div>
-        {/* </div> */}
+          </div>
+          {/* </div> */}
 
-        {/* <div style={{ display: 'flex', gap: '8px' }}> */}
+          {/* <div style={{ display: 'flex', gap: '8px' }}> */}
           <input
             type="date"
             className="date-picker-box"
             value={filterDate}
             onChange={e => setFilterDate(e.target.value)}
           />
-        {/* </div> */}
-         </div>
+          {/* </div> */}
+        </div>
       </div>
 
       {/* Ribbon Toolbar & Excel Download Cards on the same equal line */}
@@ -3336,8 +3348,8 @@ useEffect(() => {
         {(canExportPreviousYear || canExportCurrentYear) && (
           <div className="excel-btn-group" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             {canExportPreviousYear && (
-              <button 
-                className="excel-download-btn-card" 
+              <button
+                className="excel-download-btn-card"
                 onClick={() => requestDownload('previous')}
                 title="Password required to download"
               >
@@ -3346,8 +3358,8 @@ useEffect(() => {
               </button>
             )}
             {canExportCurrentYear && (
-              <button 
-                className="excel-download-btn-card" 
+              <button
+                className="excel-download-btn-card"
                 onClick={() => requestDownload('current')}
                 title="Password required to download"
               >
@@ -3451,16 +3463,16 @@ useEffect(() => {
               &lt;
             </button>
           )}
-          
+
           {/* Smart Page Numbers with Ellipsis */}
           {(() => {
             const totalPages = pagination.totalPages || 1;
             const current = pagination.currentPage;
             const pages = [];
-            
+
             // Always show first page
             pages.push(1);
-            
+
             if (totalPages <= 7) {
               // Show all pages if 7 or less
               for (let i = 2; i <= totalPages; i++) {
@@ -3487,7 +3499,7 @@ useEffect(() => {
                 pages.push(totalPages);
               }
             }
-            
+
             return pages.map((p, idx) => (
               p === '...' ? (
                 <span key={`ellipsis-${idx}`} style={{ padding: '0 8px', color: 'var(--text-muted)' }}>...</span>
@@ -3502,7 +3514,7 @@ useEffect(() => {
               )
             ));
           })()}
-          
+
           {/* Next Button */}
           {pagination.currentPage < pagination.totalPages && (
             <button

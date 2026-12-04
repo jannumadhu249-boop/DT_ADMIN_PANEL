@@ -14,33 +14,33 @@ const getToken = () => {
 };
 
 export const FILE_STATUS_LIST = [
-  { code: 'RGO', label: 'Registered Users (RGO)' },
-  { code: 'SP', label: 'Scheduling Pending (SP)' },
-  { code: 'BIP', label: 'Information Pending (BIP)' },
-  { code: 'IP', label: 'Interview Pending (IP)' },
-  { code: 'DP', label: 'Documents Pending (DP)' },
-  { code: 'PP_I', label: 'Preparation Pending - I (PP_I)' },
-  { code: 'PP_II', label: 'Preparation Pending - II (PP_II)' },
-  { code: 'TR_S_I', label: 'Review & Summary I (TR_S_I)' },
-  { code: 'TR_S_II', label: 'Review & Summary II (TR_S_II)' },
-  { code: 'ITIN', label: 'ITIN Files (ITIN)' },
-  { code: 'RE_ES', label: 'Revised Estimate (RE_ES)' },
-  { code: 'PP_EF', label: 'Payment Pending - Efiling (PP_EF)' },
-  { code: 'PP_PF', label: 'Payment Pending - Paper filing (PP_PF)' },
-  { code: 'FPR', label: 'Fee Payment Received - I (FPR)' },
-  { code: 'FPR_II', label: 'Fee Payment Received - II (FPR_II)' },
-  { code: 'CR_EF', label: 'Client Review - Efiling (CR_EF)' },
-  { code: 'CR_PF', label: 'Client Review - Paper Filing (CR_PF)' },
-  { code: 'EFP_I', label: 'Efiling Pending - I (EFP_I)' },
-  { code: 'EFP_II', label: 'Efiling Pending - II (EFP_II)' },
-  { code: 'EF_AA_I', label: 'E - Filed & Awaiting Acceptance - I (EF_AA_I)' },
-  { code: 'EF_AA_II', label: 'E - Filed & Awaiting Acceptance - II (EF_AA_II)' },
-  { code: 'EF_REJ', label: 'E - Filed & Rejected (EF_REJ)' },
-  { code: 'C_R', label: 'City Return (C_R)' },
-  { code: 'EFA_FC', label: 'E-Filing Accepted & Filing Complete (EFA_FC)' },
-  { code: 'PF_P', label: 'Paper Filing Pending (PF_P)' },
-  { code: 'PF_D', label: 'Paper Filing Done (PF_D)' },
-  { code: 'CANC', label: 'Cancelled (CANC)' },
+  { code: 'RGO', label: 'Registered Users' },
+  { code: 'SP', label: 'Scheduling Pending' },
+  { code: 'BIP', label: 'Information Pending' },
+  { code: 'IP', label: 'Interview Pending' },
+  { code: 'DP', label: 'Documents Pending' },
+  { code: 'PP_I', label: 'Preparation Pending - I' },
+  { code: 'PP_II', label: 'Preparation Pending - II' },
+  { code: 'TR_S_I', label: 'Review & Summary I' },
+  { code: 'TR_S_II', label: 'Review & Summary II' },
+  { code: 'ITIN', label: 'ITIN Files' },
+  { code: 'RE_ES', label: 'Revised Estimate' },
+  { code: 'PP_EF', label: 'Payment Pending - Efiling' },
+  { code: 'PP_PF', label: 'Payment Pending - Paper filing' },
+  { code: 'FPR', label: 'Fee Payment Received - I' },
+  { code: 'FPR_II', label: 'Fee Payment Received - II' },
+  { code: 'CR_EF', label: 'Client Review - Efiling' },
+  { code: 'CR_PF', label: 'Client Review - Paper Filing' },
+  { code: 'EFP_I', label: 'Efiling Pending - I' },
+  { code: 'EFP_II', label: 'Efiling Pending - II' },
+  { code: 'EF_AA_I', label: 'E - Filed & Awaiting Acceptance - I' },
+  { code: 'EF_AA_II', label: 'E - Filed & Awaiting Acceptance - II' },
+  { code: 'EF_REJ', label: 'E - Filed & Rejected' },
+  { code: 'C_R', label: 'City Return' },
+  { code: 'EFA_FC', label: 'E-Filing Accepted & Filing Complete' },
+  { code: 'PF_P', label: 'Paper Filing Pending' },
+  { code: 'PF_D', label: 'Paper Filing Done' },
+  { code: 'CANC', label: 'Cancelled' },
 ];
 
 /* ─── Toast ──────────────────────────────────────────── */
@@ -463,7 +463,7 @@ export default function DashboardContent() {
               <div style={{
                 position: 'relative',
                 flexShrink: 0,
-                width: '350px',
+                width: '250px',
               }}>
                 <Search size={18} style={{
                   position: 'absolute',
@@ -510,7 +510,7 @@ export default function DashboardContent() {
                   fontSize: '14px',
                   background: '#f8fafc',
                   color: '#334155',
-                  minWidth: '180px',
+                  minWidth: '150px',
                 }}
               >
                 <option value="">All File Status</option>

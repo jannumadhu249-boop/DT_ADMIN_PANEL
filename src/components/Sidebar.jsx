@@ -182,7 +182,10 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
   const [justUploadedCount, setJustUploadedCount] = useState(0);
   // Query List / Messages badges: null = still loading (badge hidden), number = real API count
   const [queryListCount, setQueryListCount] = useState(null);
+  const [resolvedQueryCount, setResolvedQueryCount] = useState(null);
+  const [resolvedMessagesCount, setResolvedMessagesCount] = useState(null);
   const [messagesCount, setMessagesCount] = useState(null);
+  const [contactUsCount, setContactUsCount] = useState(null);
 
   // --- Fetch live sidebar counts from API ---
   useEffect(() => {
@@ -190,7 +193,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
     const fetchCounts = async () => {
       try {
         const token = getAuthToken();
-        
+
         const routeCode = ROUTE_TO_CODE[currentFilter] || "";
         const derivedFilestatus = routeCode === 'all' ? "" : routeCode;
         const payload = {
@@ -331,13 +334,18 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
     };
 
     const loadCounts = async () => {
-      const [queryCount, messageCount] = await Promise.all([
+      const [queryCount, messageCount, resolvedQCount, resolvedMCount] = await Promise.all([
         fetchCount(URLS.GetQueryList),
-        fetchCount(URLS.GetQueryMessages)
+        fetchCount(URLS.GetQueryMessages),
+        fetchCount(URLS.GetResolvedQueries),
+        fetchCount(URLS.GetResolvedMessages)
       ]);
       if (!isMounted) return;
       if (queryCount !== null) setQueryListCount(queryCount);
       if (messageCount !== null) setMessagesCount(messageCount);
+      if (resolvedQCount !== null) setResolvedQueryCount(resolvedQCount);
+      if (resolvedMCount !== null) setResolvedMessagesCount(resolvedMCount);
+      if (contactUsCount !== null) setContactUsCount(contactUsCount);
     };
 
     loadCounts();
@@ -935,6 +943,22 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
           </button>
         )}
 
+        {/* RESOLVED QUERY LIST */}
+        {/* {canView('resolved-queries') && (
+          <button
+            className={`sidebar-menu-btn ${currentFilter === 'resolved-queries' ? 'active' : ''}`}
+            onClick={() => handleItemClick('resolved-queries')}
+          >
+            <div className="menu-btn-left">
+              <Search size={16} className="menu-icon" />
+              <span className="uppercase-label">RESOLVED QUERY LIST</span>
+            </div>
+            {resolvedQueryCount !== null && (
+              <span className="sidebar-badge">{resolvedQueryCount}</span>
+            )}
+          </button>
+        )} */}
+
         {/* MESSAGES */}
         {canView('messages') && (
           <button
@@ -950,6 +974,38 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
             )}
           </button>
         )}
+
+        {/* CONTACR US */}
+        {canView('contact-us') && (
+          <button
+            className={`sidebar-menu-btn ${currentFilter === 'contact-us' ? 'active' : ''}`}
+            onClick={() => handleItemClick('contact-us')}
+          >
+            <div className="menu-btn-left">
+              <PhoneCall size={16} className="menu-icon" />
+              <span className="uppercase-label">CONTACT US</span>
+            </div>
+            {contactUsCount !== null && (
+              <span className="sidebar-badge">{contactUsCount}</span>
+            )}
+          </button>
+        )}
+
+        {/* RESOLVED MESSAGES LIST */}
+        {/* {canView('resolved-messages') && (
+          <button
+            className={`sidebar-menu-btn ${currentFilter === 'resolved-messages' ? 'active' : ''}`}
+            onClick={() => handleItemClick('resolved-messages')}
+          >
+            <div className="menu-btn-left">
+              <MessageCircle size={16} className="menu-icon" />
+              <span className="uppercase-label">RESOLVED MESSAGES LIST</span>
+            </div>
+            {resolvedMessagesCount !== null && (
+              <span className="sidebar-badge">{resolvedMessagesCount}</span>
+            )}
+          </button>
+        )} */}
 
         {/* CALL BACK REQUESTS */}
         {/* {canView('call-back-requests') && (
@@ -1119,6 +1175,38 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
                       <ChevronRight size={12} className="chevron-bullet" />
                       <span>Excel Password</span>
                     </div>
+                  </button>
+                )}
+
+                {/* RESOLVED QUERY LIST */}
+                {canView('resolved-queries') && (
+                  <button
+                    className="submenu-item"
+                    onClick={() => handleItemClick('resolved-queries')}
+                  >
+                    <div className="menu-btn-left">
+                      <ChevronRight size={12} className="chevron-bullet" />
+                      <span>Resolved Queries</span>
+                    </div>
+                    {resolvedQueryCount !== null && (
+                      <span className="sidebar-badge">{resolvedQueryCount}</span>
+                    )}
+                  </button>
+                )}
+
+                {/* RESOLVED MESSAGES LIST */}
+                {canView('resolved-messages') && (
+                  <button
+                    className="submenu-item"
+                    onClick={() => handleItemClick('resolved-messages')}
+                  >
+                    <div className="menu-btn-left">
+                      <ChevronRight size={12} className="chevron-bullet" />
+                      <span>Resolved Messages</span>
+                    </div>
+                    {resolvedMessagesCount !== null && (
+                      <span className="sidebar-badge">{resolvedMessagesCount}</span>
+                    )}
                   </button>
                 )}
               </div>

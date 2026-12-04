@@ -14,6 +14,8 @@ import ClientTracker from './pages/ClientTracker';
 import DocumentHub from './pages/DocumentHub';
 import CallbackRequests from './pages/CallbackRequests';
 import QueryList from './pages/QueryAndMessages/QueryList';
+import ResolvedQueryList from './pages/QueryAndMessages/ResolvedQueries';
+import ResolvedMessages from './pages/QueryAndMessages/ResolvedMessages';
 import Messages from './pages/QueryAndMessages/Messages';
 import Leads from './pages/Leads/index';
 import SendMail from './pages/SendMail';
@@ -27,6 +29,7 @@ import RefereeReport from './pages/RefereeReport';
 import UplodedDocs from './pages/JustUploadedDocs/JustUploadedDocs';
 import TaxOrganizer from './pages/TaxOrganizer/TaxOrganizer';
 import FbarQuestionnaire from './pages/FbarQuestioner/FbarQuestionnaire';
+import ContactUs from './pages/ContactUs';
 
 // ──────────────────────────────────────────────────────────
 //  Administration Pages
@@ -115,7 +118,10 @@ const ROUTE_MAP = {
   'paper-filing-accepted-complete': '/paper-filing/done',
   'cancelled': '/cancelled',
   'query-list': '/query-list',
+  'resolved-queries': '/resolved-quries',
+  'resolved-messages': '/resolved-messages',
   'messages': '/messages',
+  'contact-us': '/contact-us',
   'call-back-requests': '/call-back-requests',
   'just-uploaded-docs': '/just-uploaded-docs',
   'send-mail': '/send-mail',
@@ -364,8 +370,12 @@ export default function App() {
           return <CallbackRequests />;
         case 'query-list':
           return <QueryList />;
+        case 'resolved-queries':
+          return <ResolvedQueryList />;
         case 'messages':
           return <Messages />;
+        case 'resolved-messages':
+          return <ResolvedMessages />;
         case 'send-mail':
           return <SendMail selectedYear={selectedYear} />;
         case 'mailgun':

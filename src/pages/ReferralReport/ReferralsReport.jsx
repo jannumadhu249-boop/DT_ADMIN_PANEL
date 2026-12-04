@@ -113,13 +113,13 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
       const currentYearNum = yr || numericYear;
 
       const trimmedSearch = (searchEmail || '').trim();
-      const isEmailSearch = trimmedSearch.includes('@');
+      // const isEmailSearch = trimmedSearch.includes('@');
 
       const body = {
         page: pageNum,
         limit,
-        email: isEmailSearch ? trimmedSearch : '',
-        name: !isEmailSearch ? trimmedSearch : '',
+        search: trimmedSearch,
+        // name: !isEmailSearch ? trimmedSearch : '',
         from_date: from || '',
         to_date: to || '',
         year: currentYearNum,
@@ -145,11 +145,11 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
           sNo: (pageNum - 1) * limit + idx + 1,
           _id: item._id,
           memberId: item.member_id || item._id,
-          name: item.name || '—',
-          email: item.email || '—',
-          referralsCount: item.referrals_count ?? 0,
-          dollarsEarned: item.dollars_earned || 0,
-          balance: item.balance_amount || 0
+          name: item.my_name || '—',
+          email: item.my_email || '—',
+          referralsCount: item.num_people ?? 0,
+          dollarsEarned: item.amount || 0,
+          balance: item.amount || 0
         }));
 
         setReferralsData(mapped);
@@ -169,7 +169,7 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
     }
   };
 
-  const fetchMemberReferrals = async (memberId, memberName) => {
+  const fetchMemberReferrals = async (memberId, memberName, memberEmail) => {
     setViewListLoading(true);
     try {
       const token = getAuthToken();
@@ -233,8 +233,8 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
   const sendOtp = async (itemId, type) => {
     try {
       const token = getAuthToken();
-      const url = type === 'member' ? URLS.SendEmailOtp : URLS.RefereeSendEmailOtp;
-      const body = type === 'member' ? { member_id: itemId } : { referral_id: itemId };
+      const url = type === 'member' ? URLS.RefereeSendEmailOtp : URLS.SendEmailOtp;
+      const body = type === 'member' ? { _id: itemId } : { member_id: itemId }
       const response = await fetch(url, {
         method: 'POST',
         headers: {
@@ -277,10 +277,11 @@ export default function ReferralsReport({ selectedYear, setSelectedYear }) {
     setOtpError('');
     try {
       const token = getAuthToken();
-      const url = verificationType === 'member' ? URLS.VerifyEmailOtp : URLS.RefereeVerifyEmailOtp;
+      const url = verificationType === 'member' ? URLS.RefereeVerifyEmailOtp : URLS.VerifyEmailOtp;
       const body = verificationType === 'member'
-        ? { member_id: verificationItemId, otp: code }
-        : { referral_id: verificationItemId, otp: code };
+        ? { _id: verificationItemId, otp: code }
+        : { _id: verificationItemId, otp: code };
+      // const body = { _id: verificationItemId, otp: code }
       const response = await fetch(url, {
         method: 'POST',
         headers: {

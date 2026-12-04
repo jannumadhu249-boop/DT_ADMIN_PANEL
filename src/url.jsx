@@ -80,6 +80,9 @@ export const URLS = {
     GetQueryList : base_url + "v1/dollarTax/admin/queryList/getAllQueries",
     ReplyQuery : base_url + "v1/dollarTax/admin/queryList/replyQuery/",
 
+    // Resolved Queries
+    GetResolvedQueries : base_url + "v1/dollarTax/admin/queryList/getAllSolvedQueries",
+
     // Client Stage
     GetClientStage : base_url + "v1/dollarTax/admin/stage/getMemberStages",
 
@@ -130,6 +133,9 @@ export const URLS = {
 
     //Query Messages
     GetQueryMessages : base_url + "v1/dollarTax/admin/dashboard/getDashboardMessages",
+
+    //Resolved Messages
+    GetResolvedMessages : base_url + "v1/dollarTax/admin/dashboard/getAlResolvedDashboardMessages",
 
     //Send Mail
     SendMail : base_url + "v1/dollarTax/admin/customMail/sendMail",
