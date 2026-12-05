@@ -159,4 +159,7 @@ export const URLS = {
     ViewTaxOrganizerDocument : base_url + "v1/dollarTax/user/document/download/tax-organizer/",
     DeleteTaxOrganizer : base_url + "v1/dollarTax/admin/document/delete/",
 
+    //Callback Requests
+    GetCallbackRequests : base_url + "v1/dollarTax/admin/auth/getContacts",
+
 }

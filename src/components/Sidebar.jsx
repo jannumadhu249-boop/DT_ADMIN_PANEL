@@ -976,7 +976,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
         )}
 
         {/* CONTACR US */}
-        {canView('contact-us') && (
+        {/* {canView('contact-us') && (
           <button
             className={`sidebar-menu-btn ${currentFilter === 'contact-us' ? 'active' : ''}`}
             onClick={() => handleItemClick('contact-us')}
@@ -989,7 +989,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
               <span className="sidebar-badge">{contactUsCount}</span>
             )}
           </button>
-        )}
+        )} */}
 
         {/* RESOLVED MESSAGES LIST */}
         {/* {canView('resolved-messages') && (
@@ -1008,7 +1008,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
         )} */}
 
         {/* CALL BACK REQUESTS */}
-        {/* {canView('call-back-requests') && (
+        {canView('call-back-requests') && (
           <button
             className={`sidebar-menu-btn ${currentFilter === 'call-back-requests' ? 'active' : ''}`}
             onClick={() => handleItemClick('call-back-requests')}
@@ -1019,7 +1019,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
             </div>
             <span className="sidebar-badge">{getCount('call-back-requests')}</span>
           </button>
-        )} */}
+        )}
 
         {/* JUST UPLOADED DOCS */}
         {canView('just-uploaded-docs') && (

@@ -1303,8 +1303,8 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                         { label: 'ZIPCODE', value: profileData?.personalInfo?.zipcode || '—' },
                         { label: 'FILING TYPE', value: profileData?.personalInfo?.filing_type || '—' },
                         { label: 'DATE OF MARRIAGE', value: formatDate(profileData?.personalInfo?.date_of_marriage) },
-                        { label: 'REFERED EMAIL', value: profileData?.personalInfo?.refer_email },
-                        { label: 'REFERED NAME', value: profileData?.personalInfo?.refer_full_name },
+                        // { label: 'REFERED EMAIL', value: profileData?.personalInfo?.refer_email },
+                        // { label: 'REFERED NAME', value: profileData?.personalInfo?.refer_full_name },
                         { label: 'FILING STATUS', value: profileData?.personalInfo?.filing_status || member.raw?.filestatus || member.status || '—' },
                         { label: 'FIRST ENTRY DATE INTO USA', value: formatDate(profileData?.personalInfo?.first_entry_date_into_usa) },
                         { label: 'REGISTRATION DATE', value: formatDateTimeIST(member.raw?.date_created) || member.regDate || '—' },
@@ -1428,6 +1428,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                         <th>VISA NO</th>
                         <th>VISA EXPIRY</th>
                         <th>USA ENTRY DATE</th>
+                        <th>Updated Date</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1446,6 +1447,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                           <td>{dep.visa_number || '—'}</td>
                           <td>{dep.visa_expiry_date ? formatDate(dep.visa_expiry_date) : '—'}</td>
                           <td>{dep.first_entry_date_into_usa ? formatDate(dep.first_entry_date_into_usa) : '—'}</td>
+                          <td>{dep.updatedAt ? formatDateTimeIST(dep.updatedAt) : '—'}</td>
                         </tr>
                       ))}
                     </tbody>

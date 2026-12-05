@@ -102,30 +102,6 @@ export function formatDateTime(dateInput, fallback = '—') {
 // }
 
 
-// export function formatDateTimeIST(dateInput, fallback = '—') {
-//   if (!dateInput) return fallback;
-
-//   const date = new Date(dateInput);
-
-//   if (isNaN(date.getTime())) return fallback;
-
-//   // Keep the original UTC date
-//   const year = date.getUTCFullYear();
-//   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-//   const day = String(date.getUTCDate()).padStart(2, '0');
-
-//   // Convert only the time to IST
-//   const istTime = new Intl.DateTimeFormat('en-US', {
-//     timeZone: 'Asia/Kolkata',
-//     hour: '2-digit',
-//     minute: '2-digit',
-//     hour24: true,
-//   }).format(date);
-
-//   return `${month}/${day}/${year} ${istTime}`;
-// }
-
-
 export function formatDateTimeIST(dateInput, fallback = '—') {
   if (!dateInput) return fallback;
 
@@ -133,19 +109,43 @@ export function formatDateTimeIST(dateInput, fallback = '—') {
 
   if (isNaN(date.getTime())) return fallback;
 
-  // Preserve original date and time from API (UTC)
+  // Keep the original UTC date
+  const year = date.getUTCFullYear();
   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
   const day = String(date.getUTCDate()).padStart(2, '0');
-  const year = date.getUTCFullYear();
 
-  let hours = date.getUTCHours();
-  const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+  // Convert only the time to IST
+  const istTime = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour24: true,
+  }).format(date);
 
-  const period = hours >= 12 ? 'PM' : 'AM';
-
-  hours = hours % 12 || 12;
-
-  const formattedHours = String(hours).padStart(2, '0');
-
-  return `${month}/${day}/${year} ${formattedHours}:${minutes} ${period}`;
+  return `${month}/${day}/${year} ${istTime}`;
 }
+
+
+// export function formatDateTimeIST(dateInput, fallback = '—') {
+//   if (!dateInput) return fallback;
+
+//   const date = new Date(dateInput);
+
+//   if (isNaN(date.getTime())) return fallback;
+
+//   // Preserve original date and time from API (UTC)
+//   const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+//   const day = String(date.getUTCDate()).padStart(2, '0');
+//   const year = date.getUTCFullYear();
+
+//   let hours = date.getUTCHours();
+//   const minutes = String(date.getUTCMinutes()).padStart(2, '0');
+
+//   const period = hours >= 12 ? 'PM' : 'AM';
+
+//   hours = hours % 12 || 12;
+
+//   const formattedHours = String(hours).padStart(2, '0');
+
+//   return `${month}/${day}/${year} ${formattedHours}:${minutes} ${period}`;
+// }
