@@ -162,4 +162,7 @@ export const URLS = {
     //Callback Requests
     GetCallbackRequests : base_url + "v1/dollarTax/admin/auth/getContacts",
 
+    //Customer Feedback
+    GetCustomerFeedback : base_url + "v1/dollarTax/admin/queryList/getFeedback",
+
 }

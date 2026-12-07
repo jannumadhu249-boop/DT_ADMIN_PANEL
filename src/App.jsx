@@ -30,6 +30,7 @@ import UplodedDocs from './pages/JustUploadedDocs/JustUploadedDocs';
 import TaxOrganizer from './pages/TaxOrganizer/TaxOrganizer';
 import FbarQuestionnaire from './pages/FbarQuestioner/FbarQuestionnaire';
 import ContactUs from './pages/ContactUs';
+import CustomerFeedback from './pages/CustomerFeedback';
 
 // ──────────────────────────────────────────────────────────
 //  Administration Pages
@@ -122,6 +123,7 @@ const ROUTE_MAP = {
   'resolved-messages': '/resolved-messages',
   'messages': '/messages',
   'contact-us': '/contact-us',
+  'customer-feedback': '/customer-feedback',
   'call-back-requests': '/call-back-requests',
   'just-uploaded-docs': '/just-uploaded-docs',
   'send-mail': '/send-mail',
@@ -366,6 +368,8 @@ export default function App() {
         // ── Other ──
         case 'cancelled':
           return <Cancelled selectedYear={selectedYear} />;
+        case 'customer-feedback':
+          return <CustomerFeedback />;
         case 'call-back-requests':
           return <CallbackRequests />;
         case 'query-list':

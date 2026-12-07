@@ -10,7 +10,7 @@ import {
   Monitor,
   Paperclip,
   AlertTriangle,
-  Search, PhoneCall, FileUp, Send, Mail, NotebookPen, Settings, Home, MessageCircle
+  Search, PhoneCall, FileUp, Send, Mail, NotebookPen, Settings, Home, MessageCircle,
 } from 'lucide-react';
 import { URLS } from '../url';
 import { hasViewPermission } from '../utils/permissions';
@@ -186,6 +186,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
   const [resolvedMessagesCount, setResolvedMessagesCount] = useState(null);
   const [messagesCount, setMessagesCount] = useState(null);
   const [contactUsCount, setContactUsCount] = useState(null);
+  const [customerFeedbackCount, setCustomerFeedbackCount] = useState(null);
 
   // --- Fetch live sidebar counts from API ---
   useEffect(() => {
@@ -346,6 +347,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
       if (resolvedQCount !== null) setResolvedQueryCount(resolvedQCount);
       if (resolvedMCount !== null) setResolvedMessagesCount(resolvedMCount);
       if (contactUsCount !== null) setContactUsCount(contactUsCount);
+      if (customerFeedbackCount !== null) setCustomerFeedbackCount(customerFeedbackCount);
     };
 
     loadCounts();
@@ -1006,6 +1008,22 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
             )}
           </button>
         )} */}
+
+        {/* FEEDBACK REPORT */}
+        {canView('customer-feedback') && (
+          <button
+            className={`sidebar-menu-btn ${currentFilter === 'customer-feedback' ? 'active' : ''}`}
+            onClick={() => handleItemClick('customer-feedback')}
+          >
+            <div className="menu-btn-left">
+              <MessageCircle size={16} className="menu-icon" />
+              <span className="uppercase-label">CUSTOMER FEEDBACK</span>
+            </div>
+            {customerFeedbackCount !== null && (
+              <span className="sidebar-badge">{customerFeedbackCount}</span>
+            )}
+          </button>
+        )}
 
         {/* CALL BACK REQUESTS */}
         {canView('call-back-requests') && (
