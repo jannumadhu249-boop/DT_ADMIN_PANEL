@@ -142,7 +142,7 @@ export default function ClientStage() {
       {/* Search / Filter Bar */}
       <form onSubmit={handleSubmit} style={{ display: 'flex', alignItems: 'flex-end', gap: '16px', flexWrap: 'wrap', marginBottom: '24px' }}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '600', color: '#334155' }}>Name</label>
+          <label style={{ fontSize: '16px', fontWeight: '600', color: '#334155' }}>Name</label>
           <input
             type="text"
             placeholder="Search by Name"
@@ -160,7 +160,7 @@ export default function ClientStage() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '600', color: '#334155' }}>Date From</label>
+          <label style={{ fontSize: '16px', fontWeight: '600', color: '#334155' }}>Date From</label>
           <input
             type="date"
             value={dateFrom}
@@ -177,7 +177,7 @@ export default function ClientStage() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '600', color: '#334155' }}>Date To</label>
+          <label style={{ fontSize: '16px', fontWeight: '600', color: '#334155' }}>Date To</label>
           <input
             type="date"
             value={dateTo}
@@ -194,7 +194,7 @@ export default function ClientStage() {
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label style={{ fontSize: '12px', fontWeight: '600', color: '#334155' }}>Year</label>
+          <label style={{ fontSize: '16px', fontWeight: '600', color: '#334155' }}>Year</label>
           <select
             value={selectedYearId}
             onChange={(e) => setSelectedYearId(e.target.value)}
@@ -259,14 +259,14 @@ export default function ClientStage() {
       )}
 
       {loading && (
-        <div style={{ padding: '15px', textAlign: 'center', color: '#3182ce', fontSize: '13px', fontWeight: '600' }}>
+        <div style={{ padding: '15px', textAlign: 'center', color: '#3182ce', fontSize: '16px', fontWeight: '600' }}>
           Loading member stages...
         </div>
       )}
 
       {/* Table */}
       <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: '4px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '16px', textAlign: 'left' }}>
           <thead>
             <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1', color: '#1e293b' }}>
               <th style={{ padding: '10px 12px', fontWeight: '700', borderRight: '1px solid #e2e8f0' }}>S.No</th>

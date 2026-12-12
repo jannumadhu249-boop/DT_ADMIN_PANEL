@@ -3402,7 +3402,7 @@ export default function MemberTableLayout({
               displayMembers.map((member, idx) => (
                 <tr key={member._id || member.sNo || idx}>
                   <td>{(pagination.currentPage - 1) * pagination.limit + idx + 1}</td>
-                  <td style={{ fontWeight: '500' }}>{member.name}</td>
+                  <td style={{ fontWeight: '500', fontSize: '16px' }}>{member.name}</td>
                   <td>{member.fileNo}</td>
                   <td>{member.filingType}</td>
                   <td>

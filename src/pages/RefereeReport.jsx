@@ -451,11 +451,11 @@ export default function RefereeReport() {
       {/* Controls Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span style={{ fontSize: '13px', fontWeight: '600', color: '#334155' }}>Status</span>
+          <span style={{ fontSize: '16px', fontWeight: '600', color: '#334155' }}>Status</span>
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '13px', background: '#fff', outline: 'none' }}
+            style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '16px', background: '#fff', outline: 'none' }}
           >
             <option value="">All Status</option>
             <option value="Not Registered">Not Registered</option>
@@ -467,7 +467,7 @@ export default function RefereeReport() {
           <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value)}
-            style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '13px', background: '#fff', outline: 'none' }}
+            style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '16px', background: '#fff', outline: 'none' }}
           >
             <option value="">Select year</option>
             {years.map((year) => (
@@ -478,7 +478,7 @@ export default function RefereeReport() {
           {canExport && (
             <button
               onClick={handleExport}
-              style={{ padding: '6px 14px', background: '#e2e8f0', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '13px', fontWeight: '500', color: '#334155', cursor: 'pointer' }}
+              style={{ padding: '6px 14px', background: '#e2e8f0', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '16px', fontWeight: '500', color: '#334155', cursor: 'pointer' }}
             >
               Export to Excel
             </button>
@@ -491,11 +491,11 @@ export default function RefereeReport() {
             placeholder="Search by name, email, mobile"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: '4px 0 0 4px', fontSize: '13px', width: '220px', outline: 'none' }}
+            style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: '4px 0 0 4px', fontSize: '16px', width: '220px', outline: 'none' }}
           />
           <button
             onClick={handleSearch}
-            style={{ padding: '6px 16px', background: '#3182ce', color: '#fff', border: 'none', borderRadius: '0 4px 4px 0', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}
+            style={{ padding: '6px 16px', background: '#3182ce', color: '#fff', border: 'none', borderRadius: '0 4px 4px 0', fontSize: '16px', fontWeight: '600', cursor: 'pointer' }}
           >
             Search
           </button>
@@ -512,7 +512,7 @@ export default function RefereeReport() {
         ) : error ? (
           <div style={{ color: '#dc3545', padding: '1rem', textAlign: 'center' }}>{error}</div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px', textAlign: 'left' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '16px', textAlign: 'left' }}>
             <thead>
               <tr style={{ background: '#f1f5f9', borderBottom: '1px solid #cbd5e1', color: '#1e293b' }}>
                 <th style={{ padding: '10px 12px', fontWeight: '700', borderRight: '1px solid #e2e8f0' }}>S.No</th>
@@ -569,7 +569,7 @@ export default function RefereeReport() {
                         <span style={{
                           padding: '4px 8px',
                           borderRadius: '4px',
-                          fontSize: '11px',
+                          fontSize: '16px',
                           fontWeight: '600',
                           background: r.status === 'Completed' ? '#d1fae5' : r.status === 'Pending' ? '#fef3c7' : r.status === 'Cancelled' ? '#fee2e2' : 'transparent',
                           color: r.status === 'Completed' ? '#065f46' : r.status === 'Pending' ? '#92400e' : r.status === 'Cancelled' ? '#991b1b' : '#64748b'
@@ -590,7 +590,7 @@ export default function RefereeReport() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '4px',
-                            fontSize: '12px',
+                            fontSize: '16px',
                             fontWeight: '500'
                           }}
                           title="Edit Referee Details"
@@ -636,8 +636,8 @@ export default function RefereeReport() {
                   <Shield size={20} color="#fff" />
                 </div>
                 <div>
-                  <p style={{ color: '#fff', fontWeight: '700', fontSize: '15px', margin: 0 }}>Email Verification Required</p>
-                  <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '12px', margin: 0 }}>Unmask: {pendingLabel}</p>
+                  <p style={{ color: '#fff', fontWeight: '700', fontSize: '16px', margin: 0 }}>Email Verification Required</p>
+                  <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '14px', margin: 0 }}>Unmask: {pendingLabel}</p>
                 </div>
               </div>
               <button onClick={() => setOtpModalOpen(false)} style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', opacity: 0.8 }}>
@@ -647,12 +647,12 @@ export default function RefereeReport() {
 
             <div style={{ padding: '20px' }}>
               {success && (
-                <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '14px' }}>
+                <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '16px', display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '14px' }}>
                   <CheckCircle size={15} style={{ flexShrink: 0 }} />{success}
                 </div>
               )}
               {otpError && (
-                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '12px', marginBottom: '14px' }}>
+                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '16px', marginBottom: '14px' }}>
                   ⚠️ {otpError}
                 </div>
               )}
@@ -683,11 +683,11 @@ export default function RefereeReport() {
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '8px', padding: '10px 14px', marginBottom: '4px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '600', color: timeLeft === 0 ? '#dc2626' : '#1e293b' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '16px', fontWeight: '600', color: timeLeft === 0 ? '#dc2626' : '#1e293b' }}>
                   <Clock size={15} color={timeLeft === 0 ? '#dc2626' : '#2563eb'} />
                   {timeLeft > 0 ? `Expires in ${fmt(timeLeft)}` : 'Code Expired'}
                 </div>
-                <button onClick={handleResend} disabled={timeLeft > 0} style={{ border: 'none', background: 'none', cursor: timeLeft > 0 ? 'not-allowed' : 'pointer', color: '#0076a3', fontSize: '12px', fontWeight: '600', opacity: timeLeft > 0 ? 0.45 : 1, display: 'flex', alignItems: 'center', gap: '5px' }}>
+                <button onClick={handleResend} disabled={timeLeft > 0} style={{ border: 'none', background: 'none', cursor: timeLeft > 0 ? 'not-allowed' : 'pointer', color: '#0076a3', fontSize: '16px', fontWeight: '600', opacity: timeLeft > 0 ? 0.45 : 1, display: 'flex', alignItems: 'center', gap: '5px' }}>
                   <RefreshCw size={13} />
                   Resend Code
                 </button>
@@ -695,7 +695,7 @@ export default function RefereeReport() {
             </div>
 
             <div style={{ padding: '12px 20px 16px', borderTop: '1px solid #f1f5f9', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-              <button onClick={() => setOtpModalOpen(false)} style={{ padding: '8px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#fff', color: '#475569', fontSize: '13px', fontWeight: '500', cursor: 'pointer' }}>
+              <button onClick={() => setOtpModalOpen(false)} style={{ padding: '8px 16px', border: '1px solid #cbd5e1', borderRadius: '6px', background: '#fff', color: '#475569', fontSize: '16px', fontWeight: '500', cursor: 'pointer' }}>
                 Cancel
               </button>
               <button
@@ -703,7 +703,7 @@ export default function RefereeReport() {
                 disabled={isVerifying || otp.join('').length < 6}
                 style={{
                   padding: '8px 18px', border: 'none', borderRadius: '6px',
-                  background: '#0076a3', color: '#fff', fontSize: '13px', fontWeight: '600',
+                  background: '#0076a3', color: '#fff', fontSize: '16px', fontWeight: '600',
                   cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
                   opacity: isVerifying || otp.join('').length < 6 ? 0.6 : 1
                 }}
@@ -729,7 +729,7 @@ export default function RefereeReport() {
                   <p style={{ color: '#fff', fontWeight: '700', fontSize: '16px', margin: 0 }}>
                     Edit Referee Details
                   </p>
-                  <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '12px', margin: 0 }}>
+                  <p style={{ color: 'rgba(255,255,255,0.8)', fontSize: '16px', margin: 0 }}>
                     Update follow-up information for {editingReferee.name}
                   </p>
                 </div>
@@ -741,13 +741,13 @@ export default function RefereeReport() {
 
             <div style={{ padding: '20px' }}>
               {saveError && (
-                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '16px', marginBottom: '16px' }}>
                   ⚠️ {saveError}
                 </div>
               )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '16px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
                     Description
                   </label>
                   <textarea
@@ -757,14 +757,14 @@ export default function RefereeReport() {
                     rows={4}
                     style={{
                       width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: '6px',
-                      fontSize: '13px', color: '#0f172a', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit',
+                      fontSize: '16px', color: '#0f172a', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit',
                       resize: 'vertical'
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '16px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
                     Follow Up Date
                   </label>
                   <input
@@ -773,13 +773,13 @@ export default function RefereeReport() {
                     onChange={e => setEditFollowUpDate(e.target.value)}
                     style={{
                       width: '100%', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '6px',
-                      fontSize: '13px', color: '#0f172a', outline: 'none', boxSizing: 'border-box'
+                      fontSize: '16px', color: '#0f172a', outline: 'none', boxSizing: 'border-box'
                     }}
                   />
                 </div>
 
                 <div>
-                  <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '16px', fontWeight: '700', color: '#334155', marginBottom: '6px' }}>
                     Status
                   </label>
                   <select
@@ -787,7 +787,7 @@ export default function RefereeReport() {
                     onChange={e => setEditStatus(e.target.value)}
                     style={{
                       width: '100%', padding: '9px 12px', border: '1px solid #cbd5e1', borderRadius: '6px',
-                      fontSize: '13px', color: '#0f172a', outline: 'none', boxSizing: 'border-box', background: '#fff'
+                      fontSize: '16px', color: '#0f172a', outline: 'none', boxSizing: 'border-box', background: '#fff'
                     }}
                   >
                     <option value="">Select Status</option>
@@ -807,7 +807,7 @@ export default function RefereeReport() {
                 disabled={isSaving}
                 style={{
                   padding: '9px 18px', border: '1px solid #cbd5e1', borderRadius: '6px',
-                  background: '#fff', color: '#475569', fontSize: '13px', fontWeight: '500', cursor: 'pointer'
+                  background: '#fff', color: '#475569', fontSize: '16px', fontWeight: '500', cursor: 'pointer'
                 }}
               >
                 Cancel
@@ -818,7 +818,7 @@ export default function RefereeReport() {
                 disabled={isSaving}
                 style={{
                   padding: '9px 20px', border: 'none', borderRadius: '6px',
-                  background: '#0076a3', color: '#fff', fontSize: '13px', fontWeight: '600',
+                  background: '#0076a3', color: '#fff', fontSize: '16px', fontWeight: '600',
                   cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px',
                   opacity: isSaving ? 0.7 : 1, boxShadow: '0 2px 4px rgba(0,118,163,0.2)'
                 }}

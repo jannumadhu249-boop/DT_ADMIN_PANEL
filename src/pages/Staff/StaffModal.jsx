@@ -186,7 +186,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
     boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',
     width: '95%',
     maxWidth: '780px',
-    maxHeight: '90vh',
+    maxHeight: '100vh',
     display: 'flex',
     flexDirection: 'column',
     overflow: 'hidden',
@@ -276,7 +276,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
                 borderRadius: '8px',
                 padding: '10px 14px',
                 marginBottom: '16px',
-                fontSize: '13px',
+                fontSize: '16px',
               }}>
                 ⚠️ {error}
               </div>
@@ -292,7 +292,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -323,7 +323,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -361,7 +361,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -392,7 +392,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -429,7 +429,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
             <div style={{ marginBottom: '16px' }}>
               <label style={{
                 display: 'block',
-                fontSize: '13px',
+                fontSize: '16px',
                 fontWeight: '700',
                 color: '#334155',
                 marginBottom: '6px',
@@ -466,7 +466,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -502,7 +502,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -546,7 +546,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -582,7 +582,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
               <div>
                 <label style={{
                   display: 'block',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '700',
                   color: '#334155',
                   marginBottom: '6px',
@@ -637,7 +637,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
             <div>
               <label style={{
                 display: 'block',
-                fontSize: '13px',
+                fontSize: '16px',
                 fontWeight: '700',
                 color: '#334155',
                 marginBottom: '6px',
@@ -659,7 +659,7 @@ export default function StaffModal({ isOpen, onClose, onSave, editData, roles })
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  fontSize: '13px',
+                  fontSize: '16px',
                   fontWeight: '600',
                   color: form.isActive ? '#16a34a' : '#64748b',
                   cursor: 'pointer',

@@ -10,11 +10,203 @@ import {
   Monitor,
   Paperclip,
   AlertTriangle,
-  Search, PhoneCall, FileUp, Send, Mail, NotebookPen, Settings, Home, MessageCircle,
+  Search, PhoneCall, FileUp, Send, Mail, NotebookPen, Settings, Home, MessageCircle, Shield, Loader2, X
 } from 'lucide-react';
 import { URLS } from '../url';
 import { hasViewPermission } from '../utils/permissions';
 import { ChangePasswordModal } from './PasswordModals';
+
+/* ─────────────────────────────────────────────────────────────
+   Just Uploaded Docs OTP Modal
+───────────────────────────────────────────────────────────── */
+function JustUploadedDocsOtpModal({ isOpen, onClose, onVerify, onResend, initialError, initialSuccess, sending }) {
+  const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [success, setSuccess] = useState('');
+  const [error, setError] = useState(initialError || '');
+  const refs = Array.from({ length: 6 }, () => React.createRef());
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setOtp(['', '', '', '', '', '']);
+    setTimeLeft(30);
+    setError(initialError || '');
+    setSuccess(initialSuccess || '');
+
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev <= 1) { clearInterval(timer); return 0; }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isOpen, initialError, initialSuccess]);
+
+  if (!isOpen) return null;
+
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+
+  const handleChange = (val, idx) => {
+    if (!/^\d?$/.test(val)) return;
+    const next = [...otp];
+    next[idx] = val;
+    setOtp(next);
+    if (val && idx < 5) refs[idx + 1].current?.focus();
+  };
+
+  const handleKeyDown = (e, idx) => {
+    if (e.key === 'Backspace' && !otp[idx] && idx > 0) refs[idx - 1].current?.focus();
+  };
+
+  const handleResend = async () => {
+    if (timeLeft > 0 || isResending) return;
+    setIsResending(true);
+    setError('');
+    try {
+      if (onResend) await onResend();
+      setTimeLeft(30);
+      setOtp(['', '', '', '', '', '']);
+      setSuccess('New verification code sent.');
+    } catch (err) {
+      setError(err.message || 'Failed to resend code.');
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  const handleVerify = async () => {
+    const code = otp.join('');
+    if (code.length < 6) { setError('Please enter the complete 6-digit code.'); return; }
+    setIsVerifying(true);
+    setError('');
+    try {
+      const ok = await onVerify(code);
+      if (ok) {
+        setSuccess('Verified successfully!');
+        setTimeout(() => {
+          setIsVerifying(false);
+          onClose();
+        }, 400);
+      } else {
+        setIsVerifying(false);
+        setError('Invalid verification code. Please try again.');
+      }
+    } catch (err) {
+      setIsVerifying(false);
+      setError(err.message || 'Verification failed. Please try again.');
+    }
+  };
+
+  return (
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 9999,
+      background: 'rgba(15,23,42,0.6)', backdropFilter: 'blur(3px)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px'
+    }}>
+      <div style={{
+        background: '#ffffff', borderRadius: '16px', maxWidth: '420px', width: '100%',
+        boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)', border: '1px solid #e2e8f0',
+        padding: '32px 28px', textAlign: 'center', position: 'relative'
+      }}>
+        <button
+          onClick={onClose}
+          type="button"
+          style={{
+            position: 'absolute', top: '16px', right: '16px', background: '#f1f5f9',
+            border: 'none', borderRadius: '50%', width: '32px', height: '32px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            cursor: 'pointer', color: '#64748b'
+          }}
+        >
+          <X size={16} />
+        </button>
+
+        <div style={{
+          width: '56px', height: '56px', borderRadius: '14px', background: '#e0f2fe',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px'
+        }}>
+          <Shield size={28} color="#0076a3" />
+        </div>
+
+        <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#0f172a', margin: '0 0 6px' }}>
+          Verification Required
+        </h3>
+        <p style={{ fontSize: '13px', color: '#64748b', margin: '0 0 20px', lineHeight: '1.4' }}>
+          Enter the 6-digit OTP to access <strong>Just Uploaded Documents</strong>
+        </p>
+
+        {error && (
+          <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', marginBottom: '16px' }}>
+            {error}
+          </div>
+        )}
+        {success && (
+          <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '8px 12px', fontSize: '12px', marginBottom: '16px' }}>
+            {success}
+          </div>
+        )}
+
+        <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', marginBottom: '24px' }}>
+          {otp.map((digit, i) => (
+            <input
+              key={i}
+              ref={refs[i]}
+              type="text"
+              inputMode="numeric"
+              maxLength={1}
+              value={digit}
+              onChange={e => handleChange(e.target.value, i)}
+              onKeyDown={e => handleKeyDown(e, i)}
+              style={{
+                width: '44px', height: '50px', textAlign: 'center', fontSize: '20px',
+                fontWeight: '700', border: digit ? '2px solid #0076a3' : '1.5px solid #cbd5e1',
+                borderRadius: '10px', background: digit ? '#f0f9ff' : '#f8fafc',
+                color: '#0f172a', outline: 'none'
+              }}
+            />
+          ))}
+        </div>
+
+        <button
+          onClick={handleVerify}
+          disabled={isVerifying || otp.join('').length < 6 || sending}
+          type="button"
+          style={{
+            width: '100%', padding: '12px', background: '#0076a3', color: '#fff',
+            border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '600',
+            cursor: isVerifying || otp.join('').length < 6 || sending ? 'not-allowed' : 'pointer',
+            opacity: isVerifying || otp.join('').length < 6 || sending ? 0.6 : 1,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px',
+            marginBottom: '16px'
+          }}
+        >
+          {isVerifying ? <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} /> : null}
+          {isVerifying ? 'Verifying...' : 'Verify Code'}
+        </button>
+
+        <div style={{ fontSize: '13px', color: '#64748b' }}>
+          {timeLeft > 0 ? (
+            <span>Resend OTP in <strong>{fmt(timeLeft)}</strong></span>
+          ) : (
+            <button
+              onClick={handleResend}
+              disabled={isResending}
+              type="button"
+              style={{
+                background: 'none', border: 'none', color: '#0076a3', fontWeight: '600',
+                cursor: 'pointer', textDecoration: 'underline', fontSize: '13px'
+              }}
+            >
+              {isResending ? 'Sending...' : 'Resend Code'}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Sidebar({ selectedYear = '', currentFilter = 'all-registered', onFilterChange, userPermissions }) {
   // canView: returns true if the user has view permission for a sidebar filter key
@@ -127,6 +319,13 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
   // --- Excel password (change password) ---
   const [excelPasswordOpen, setExcelPasswordOpen] = useState(false);
 
+  // --- Just Uploaded Docs OTP Protection ---
+  const [justUploadedOtpOpen, setJustUploadedOtpOpen] = useState(false);
+  const [justUploadedOtpError, setJustUploadedOtpError] = useState('');
+  const [justUploadedOtpSuccess, setJustUploadedOtpSuccess] = useState('');
+  const [sendingJustUploadedOtp, setSendingJustUploadedOtp] = useState(false);
+  const [verifyingJustUploadedOtp, setVerifyingJustUploadedOtp] = useState(false);
+
   // Changes the Excel export password. The API validates the current password itself:
   // 401 = wrong current password, 400 = mismatch / missing fields.
   const handleChangeExportPassword = async ({ currentPassword, newPassword, confirmPassword }) => {
@@ -175,6 +374,83 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
       return { success: false, message: apiMessage || `Unable to change the password. (${res.status})` };
     } catch (err) {
       return { success: false, message: err.message || 'Unable to change the password.' };
+    }
+  };
+
+  // --- Just Uploaded Docs OTP Handlers ---
+  const sendJustUploadedOtp = async () => {
+    const token = getAuthToken();
+    if (!token) {
+      throw new Error('Session expired. Please log in again.');
+    }
+
+    try {
+      const res = await fetch(URLS.SendEmailOtp, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ member_id: 'just_uploaded_access' })
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.message || 'Failed to send OTP.');
+      }
+      return true;
+    } catch (err) {
+      throw new Error(err.message || 'Failed to send OTP. Please try again.');
+    }
+  };
+
+  const verifyJustUploadedOtp = async (otpCode) => {
+    const token = getAuthToken();
+    if (!token) {
+      throw new Error('Session expired. Please log in again.');
+    }
+
+    try {
+      const res = await fetch(URLS.VerifyEmailOtp, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ member_id: 'just_uploaded_access', otp: otpCode })
+      });
+
+      const data = await res.json();
+      if (!data.success) {
+        throw new Error(data.message || 'Invalid OTP.');
+      }
+
+      // Don't store verification - require OTP every time
+      return true;
+    } catch (err) {
+      throw new Error(err.message || 'Invalid OTP. Please try again.');
+    }
+  };
+
+  const handleJustUploadedDocsClick = async () => {
+    // Always require OTP verification - no session persistence
+    // Clear any previous verification
+    sessionStorage.removeItem('justUploadedDocsVerified');
+    sessionStorage.removeItem('justUploadedDocsVerifiedAt');
+
+    // Show OTP modal
+    setJustUploadedOtpOpen(true);
+    setJustUploadedOtpError('');
+    setJustUploadedOtpSuccess('');
+    setSendingJustUploadedOtp(true);
+
+    try {
+      await sendJustUploadedOtp();
+      setJustUploadedOtpSuccess('Verification code sent to your registered email.');
+    } catch (err) {
+      setJustUploadedOtpError(err.message || 'Failed to send OTP. Please try again.');
+    } finally {
+      setSendingJustUploadedOtp(false);
     }
   };
 
@@ -1043,7 +1319,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
         {canView('just-uploaded-docs') && (
           <button
             className={`sidebar-menu-btn ${currentFilter === 'just-uploaded-docs' ? 'active' : ''}`}
-            onClick={() => handleItemClick('just-uploaded-docs')}
+            onClick={handleJustUploadedDocsClick}
           >
             <div className="menu-btn-left">
               <FileUp size={16} className="menu-icon" />
@@ -1238,6 +1514,40 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
         isOpen={excelPasswordOpen}
         onClose={() => setExcelPasswordOpen(false)}
         onSave={handleChangeExportPassword}
+      />
+
+      {/* Just Uploaded Docs OTP Modal */}
+      <JustUploadedDocsOtpModal
+        isOpen={justUploadedOtpOpen}
+        onClose={() => {
+          setJustUploadedOtpOpen(false);
+          setJustUploadedOtpError('');
+          setJustUploadedOtpSuccess('');
+        }}
+        onVerify={async (code) => {
+          setVerifyingJustUploadedOtp(true);
+          try {
+            await verifyJustUploadedOtp(code);
+            setJustUploadedOtpOpen(false);
+            if (onFilterChange) {
+              onFilterChange('just-uploaded-docs');
+            }
+            return true;
+          } catch (err) {
+            setJustUploadedOtpError(err.message || 'Verification failed');
+            return false;
+          } finally {
+            setVerifyingJustUploadedOtp(false);
+          }
+        }}
+        onResend={async () => {
+          setJustUploadedOtpError('');
+          await sendJustUploadedOtp();
+          setJustUploadedOtpSuccess('New verification code sent.');
+        }}
+        initialError={justUploadedOtpError}
+        initialSuccess={justUploadedOtpSuccess}
+        sending={sendingJustUploadedOtp}
       />
     </aside>
   );

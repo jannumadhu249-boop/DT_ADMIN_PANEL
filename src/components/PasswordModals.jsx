@@ -71,10 +71,10 @@ export function PasswordPromptModal({ isOpen, onClose, onVerify, downloadType = 
               <Lock size={20} color="#fff" />
             </div>
             <div>
-              <p style={{ color: '#fff', fontWeight: '700', fontSize: '15px', margin: 0 }}>
+              <p style={{ color: '#fff', fontWeight: '700', fontSize: '16px', margin: 0 }}>
                 Password Required
               </p>
-              <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '12px', margin: 0 }}>
+              <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: '16px', margin: 0 }}>
                 Download: {downloadType}
               </p>
             </div>
@@ -106,7 +106,7 @@ export function PasswordPromptModal({ isOpen, onClose, onVerify, downloadType = 
           )}
 
           <p style={{
-            fontSize: '13px', color: '#475569',
+            fontSize: '16px', color: '#475569',
             textAlign: 'center', marginBottom: '16px'
           }}>
             Enter password to download Excel file
