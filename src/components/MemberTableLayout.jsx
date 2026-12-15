@@ -24,6 +24,12 @@ const formatDateTime = (dateString) => {
   return `${month}/${day}/${year} ${hours}:${minutes}`;
 };
 
+const toUpperText = (val, fallback = '—') => {
+  if (val === null || val === undefined) return fallback;
+  const str = String(val).trim();
+  return str ? str.toUpperCase() : fallback;
+};
+
 const getAuthToken = () => {
   const keys = ['authToken', 'token', 'adminToken', 'accessToken', 'jwt'];
   for (const key of keys) {
@@ -1319,7 +1325,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                             <td style={{ width: '30%', fontWeight: '600', color: 'var(--text-muted)' }}>{row.label}</td>
                             <td>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span>{unmasked[row.key] ? row.value : (row.isEmail ? 'XXXXXXXXX.COM' : 'XXXXXXXXXX')}</span>
+                                <span>{unmasked[row.key] ? toUpperText(row.value) : (row.isEmail ? 'XXXXXXXXX.COM' : 'XXXXXXXXXX')}</span>
                                 <button
                                   className="email-toggle-eye-btn"
                                   onClick={() => handleToggleField(row.key, row.requiresOtp, row.label, row.isContact)}
@@ -1333,7 +1339,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                         ) : (
                           <tr key={i}>
                             <td style={{ width: '30%', fontWeight: '600', color: 'var(--text-muted)' }}>{row.label}</td>
-                            <td>{row.value || '—'}</td>
+                            <td>{toUpperText(row.value)}</td>
                           </tr>
                         )
                       )}
@@ -1378,7 +1384,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                     ].map(([l, v], i) => (
                       <tr key={i}>
                         <td style={{ width: '30%', fontWeight: '600', color: 'var(--text-muted)' }}>{l}</td>
-                        <td>{v || '—'}</td>
+                        <td>{toUpperText(v)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1432,26 +1438,26 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                         <th>VISA NO</th>
                         <th>VISA EXPIRY</th>
                         <th>USA ENTRY DATE</th>
-                        <th>Updated Date</th>
+                        <th>UPDATED DATE</th>
                       </tr>
                     </thead>
                     <tbody>
                       {deps.map((dep, i) => (
                         <tr key={dep._id || i}>
                           <td>{i + 1}</td>
-                          <td style={{ fontWeight: '600' }}>{`${dep.first_name || ''} ${dep.middle_name || ''} ${dep.last_name || ''}`.trim() || '—'}</td>
-                          <td>{dep.gender || '—'}</td>
-                          <td>{dep.relationship || '—'}</td>
-                          <td>{dep.date_of_birth ? formatDate(dep.date_of_birth) : '—'}</td>
-                          <td>{dep.visa_type || '—'}</td>
-                          <td>{dep.tax_id_type || '—'}</td>
-                          <td>{dep.ssn_itin || '—'}</td>
-                          <td>{dep.passport_number || '—'}</td>
-                          <td>{dep.passport_expiry_date ? formatDate(dep.passport_expiry_date) : '—'}</td>
-                          <td>{dep.visa_number || '—'}</td>
-                          <td>{dep.visa_expiry_date ? formatDate(dep.visa_expiry_date) : '—'}</td>
-                          <td>{dep.first_entry_date_into_usa ? formatDate(dep.first_entry_date_into_usa) : '—'}</td>
-                          <td>{dep.updatedAt ? formatDateTimeIST(dep.updatedAt) : '—'}</td>
+                          <td style={{ fontWeight: '600' }}>{toUpperText(`${dep.first_name || ''} ${dep.middle_name || ''} ${dep.last_name || ''}`.trim())}</td>
+                          <td>{toUpperText(dep.gender)}</td>
+                          <td>{toUpperText(dep.relationship)}</td>
+                          <td>{dep.date_of_birth ? toUpperText(formatDate(dep.date_of_birth)) : '—'}</td>
+                          <td>{toUpperText(dep.visa_type)}</td>
+                          <td>{toUpperText(dep.tax_id_type)}</td>
+                          <td>{toUpperText(dep.ssn_itin)}</td>
+                          <td>{toUpperText(dep.passport_number)}</td>
+                          <td>{dep.passport_expiry_date ? toUpperText(formatDate(dep.passport_expiry_date)) : '—'}</td>
+                          <td>{toUpperText(dep.visa_number)}</td>
+                          <td>{dep.visa_expiry_date ? toUpperText(formatDate(dep.visa_expiry_date)) : '—'}</td>
+                          <td>{dep.first_entry_date_into_usa ? toUpperText(formatDate(dep.first_entry_date_into_usa)) : '—'}</td>
+                          <td>{dep.updatedAt ? toUpperText(formatDateTimeIST(dep.updatedAt)) : '—'}</td>
                         </tr>
                       ))}
                     </tbody>

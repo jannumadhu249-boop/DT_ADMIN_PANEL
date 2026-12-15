@@ -8,11 +8,17 @@ import {
   Shield, Calendar
 } from 'lucide-react';
 import { URLS } from '../url';
-import { formatDate } from '../utils/dateUtils';
+import { formatDate, formatDateTimeIST } from '../utils/dateUtils';
 import { WORKFLOW_STATUSES, toDisplayStatus, toStatusCode } from '../utils/statusUtils';
 import Pagination from '../components/Pagination';
 import CommentCell from '../components/CommentCell';
 import StatusDropdown from '../components/StatusDropdown';
+
+const toUpperText = (val, fallback = '—') => {
+  if (val === null || val === undefined) return fallback;
+  const str = String(val).trim();
+  return str ? str.toUpperCase() : fallback;
+};
 
 const getAuthToken = () => {
   const keys = ['authToken', 'token', 'adminToken', 'accessToken', 'jwt'];
@@ -1384,6 +1390,12 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
             {/* ── PERSONAL INFO ── */}
             {activeDetailTab === 'personal' && (
               <div className="table-responsive">
+                {loadingProfile ? (
+                  <div style={{ padding: '15px', textAlign: 'center', color: '#0076a3', fontSize: '13px', fontWeight: '600' }}>
+                    <Loader2 size={18} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
+                    Loading personal details...
+                  </div>
+                ) : (
                 <table className="corporate-table detail-card-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                   <thead><tr><th colSpan="2" style={{ textAlign: 'left', padding: '12px 10px', borderBottom: '2px solid #ddd' }}><User size={16} style={{ marginRight: '6px' }} /> PERSONAL DETAILS</th></tr></thead>
                   <tbody>
@@ -1405,17 +1417,19 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                       { label: 'CITY', value: profileData?.personalInfo?.city || '—' },
                       { label: 'STATE', value: profileData?.personalInfo?.state || '—' },
                       { label: 'ZIPCODE', value: profileData?.personalInfo?.zipcode || '—' },
+                      { label: 'FILING TYPE', value: profileData?.personalInfo?.filing_type || '—' },
+                      { label: 'DATE OF MARRIAGE', value: profileData?.personalInfo?.date_of_marriage ? formatDate(profileData.personalInfo.date_of_marriage) : '—' },
                       { label: 'FILING STATUS', value: profileData?.personalInfo?.filing_status || selectedMember.filestatus_name },
                       { label: 'FIRST ENTRY DATE INTO USA', value: profileData?.personalInfo?.first_entry_date_into_usa ? formatDate(profileData.personalInfo.first_entry_date_into_usa) : '—' },
-                      { label: 'REGISTRATION DATE', value: selectedMember.date_created ? formatDate(selectedMember.date_created) : '—' },
-                      { label: 'LAST UPDATED', value: selectedMember.date_updated ? formatDate(selectedMember.date_updated) : '—' },
+                      { label: 'REGISTRATION DATE', value: selectedMember.date_created ? formatDateTimeIST(selectedMember.date_created) : '—' },
+                      { label: 'LAST UPDATED', value: selectedMember.date_updated ? formatDateTimeIST(selectedMember.date_updated) : '—' },
                     ].map((row, i) => {
                       const isMasked = row.masked;
                       const fieldKey = row.key || `field_${i}`;
                       const isUnmasked = !!unmaskedFields[fieldKey];
-                      let displayValue = row.value || '—';
+                      let displayValue = toUpperText(row.value);
                       if (isMasked && !isUnmasked) {
-                        if (row.isEmail) displayValue = getMaskedEmail(row.value);
+                        if (row.isEmail) displayValue = toUpperText(getMaskedEmail(row.value));
                         else if (row.isContact) displayValue = getMaskedContact();
                         else displayValue = 'XXXXXXXXXX';
                       }
@@ -1443,13 +1457,19 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                     })}
                   </tbody>
                 </table>
+                )}
               </div>
             )}
 
             {/* ── SPOUSE INFO ── */}
             {activeDetailTab === 'spouse' && (
               <div className="table-responsive">
-                {profileData?.spouseInfo && Object.keys(profileData.spouseInfo).length > 0 ? (
+                {loadingProfile ? (
+                  <div style={{ padding: '15px', textAlign: 'center', color: '#0076a3', fontSize: '13px', fontWeight: '600' }}>
+                    <Loader2 size={18} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
+                    Loading spouse details...
+                  </div>
+                ) : profileData?.spouseInfo && Object.keys(profileData.spouseInfo).length > 0 ? (
                   <table className="corporate-table detail-card-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                     <thead><tr><th colSpan="2" style={{ textAlign: 'left', padding: '12px 10px', borderBottom: '2px solid #ddd' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
@@ -1472,10 +1492,12 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                         ['VISA NUMBER', profileData.spouseInfo.visa_number],
                         ['VISA EXPIRY DATE', profileData.spouseInfo.visa_expiry_date ? formatDate(profileData.spouseInfo.visa_expiry_date, '') : ''],
                         ['FIRST ENTRY DATE INTO USA', profileData.spouseInfo.first_entry_date_into_usa ? formatDate(profileData.spouseInfo.first_entry_date_into_usa, '') : ''],
+                        ['CREATED AT', profileData.spouseInfo.createdAt ? formatDate(profileData.spouseInfo.createdAt, '') : ''],
+                        ['UPDATED AT', profileData.spouseInfo.updatedAt ? formatDate(profileData.spouseInfo.updatedAt, '') : ''],
                       ].map(([l, v], i) => (
                         <tr key={i}>
                           <td style={{ width: '30%', fontWeight: '600', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>{l}</td>
-                          <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee' }}>{v || '—'}</td>
+                          <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee' }}>{toUpperText(v)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1496,21 +1518,53 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                   <div style={{ background: '#dcfce7', color: '#16a34a', padding: '9px', borderRadius: '8px', display: 'flex' }}><UserCheck size={20} /></div>
                   <div><h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '15px', color: '#0f172a' }}>Dependent Information</h4><p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Dependent family members on tax return</p></div>
                 </div>
-                {(() => {
-                  const deps = Array.isArray(profileData?.dependentInfo) ? profileData.dependentInfo : [];
+                {loadingProfile ? (
+                  <div style={{ padding: '15px', textAlign: 'center', color: '#0076a3', fontSize: '13px', fontWeight: '600' }}>
+                    <Loader2 size={18} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
+                    Loading dependent details...
+                  </div>
+                ) : (() => {
+                  const deps = Array.isArray(profileData?.dependentInfo)
+                    ? profileData.dependentInfo
+                    : (profileData?.dependentInfo ? [profileData.dependentInfo] : []);
                   return deps.length > 0 ? (
                     <div className="table-responsive">
                       <table className="corporate-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
-                        <thead><tr><th>S.NO</th><th>NAME</th><th>GENDER</th><th>RELATIONSHIP</th><th>DATE OF BIRTH</th><th>VISA TYPE</th></tr></thead>
+                        <thead>
+                          <tr>
+                            <th>S.NO</th>
+                            <th>NAME</th>
+                            <th>GENDER</th>
+                            <th>RELATIONSHIP</th>
+                            <th>DATE OF BIRTH</th>
+                            <th>VISA TYPE</th>
+                            <th>TAX ID TYPE</th>
+                            <th>SSN / ITIN</th>
+                            <th>PASSPORT NO</th>
+                            <th>PASSPORT EXPIRY</th>
+                            <th>VISA NO</th>
+                            <th>VISA EXPIRY</th>
+                            <th>USA ENTRY DATE</th>
+                            <th>UPDATED DATE</th>
+                          </tr>
+                        </thead>
                         <tbody>
                           {deps.map((dep, i) => (
                             <tr key={dep._id || i}>
                               <td>{i + 1}</td>
-                              <td style={{ fontWeight: '600' }}>{`${dep.first_name || ''} ${dep.middle_name || ''} ${dep.last_name || ''}`.trim() || '—'}</td>
-                              <td>{dep.gender || '—'}</td>
-                              <td>{dep.relationship || '—'}</td>
-                              <td>{dep.date_of_birth ? formatDate(dep.date_of_birth) : '—'}</td>
-                              <td>{dep.visa_type || '—'}</td>
+                              <td style={{ fontWeight: '600' }}>{toUpperText(`${dep.first_name || ''} ${dep.middle_name || ''} ${dep.last_name || ''}`.trim())}</td>
+                              <td>{toUpperText(dep.gender)}</td>
+                              <td>{toUpperText(dep.relationship)}</td>
+                              <td>{dep.date_of_birth ? toUpperText(formatDate(dep.date_of_birth)) : '—'}</td>
+                              <td>{toUpperText(dep.visa_type)}</td>
+                              <td>{toUpperText(dep.tax_id_type)}</td>
+                              <td>{toUpperText(dep.ssn_itin)}</td>
+                              <td>{toUpperText(dep.passport_number)}</td>
+                              <td>{dep.passport_expiry_date ? toUpperText(formatDate(dep.passport_expiry_date)) : '—'}</td>
+                              <td>{toUpperText(dep.visa_number)}</td>
+                              <td>{dep.visa_expiry_date ? toUpperText(formatDate(dep.visa_expiry_date)) : '—'}</td>
+                              <td>{dep.first_entry_date_into_usa ? toUpperText(formatDate(dep.first_entry_date_into_usa)) : '—'}</td>
+                              <td>{dep.updatedAt ? toUpperText(formatDateTimeIST(dep.updatedAt)) : '—'}</td>
                             </tr>
                           ))}
                         </tbody>
