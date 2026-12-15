@@ -553,11 +553,15 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
 
   useEffect(() => {
     if (!selectedYearId && recentFiveYears.length > 0) {
-      const fallbackYear = recentFiveYears[0]._id || recentFiveYears[0].name || '';
+      const defaultYearObj = recentFiveYears.find(y => y.current_year) || recentFiveYears[0];
+      const fallbackYear = defaultYearObj._id || defaultYearObj.name || '';
       setSelectedYearId(fallbackYear);
       setUploadYearId(fallbackYear);
     }
   }, [recentFiveYears, selectedYearId]);
+  const selectedYearObj = recentFiveYears.find(y => String(y._id || y.name) === String(selectedYearId));
+  const isCurrentYearSelected = selectedYearObj ? Boolean(selectedYearObj.current_year) : true;
+
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [uploadSuccess, setUploadSuccess] = useState('');
@@ -676,11 +680,11 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
 
 
 
-  // ---- Fetch recent 5 years ----
+  // ---- Fetch tax years ----
   const fetchRecentFiveYears = async () => {
     try {
       const token = getAuthToken();
-      const res = await fetch(URLS.GetLatestFiveYears, {
+      const res = await fetch(URLS.GetYears, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
       });
@@ -689,7 +693,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
         setRecentFiveYears(data.data);
       }
     } catch (err) {
-      console.warn('Error loading recent 5 years:', err);
+      console.warn('Error loading tax years:', err);
     }
   };
 
@@ -1861,6 +1865,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
               </div>
 
               {/* Add Payment Form */}
+              {isCurrentYearSelected && (
               <div style={{ marginTop: '24px', padding: '20px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                 <h5 style={{ fontWeight: 'bold', fontSize: '14px', margin: '0 0 12px 0', color: '#0f172a' }}>Make a Payment</h5>
                 {paymentSuccess && (
@@ -1940,9 +1945,10 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                   </div>
                 </div>
               </div>
+              )}
 
               {/* Payment History Table */}
-              <div className="table-responsive" style={{ marginTop: '24px' }}>
+              <div className="table-responsive" style={{ marginTop: isCurrentYearSelected ? '24px' : '0' }}>
                 <h5 style={{ fontWeight: 'bold', fontSize: '14px', margin: '0 0 12px 0', color: '#0f172a' }}>
                   Payment History {loadingPaymentHistory && <Loader2 size={14} style={{ animation: 'spin 1s linear infinite', marginLeft: '8px' }} />}
                 </h5>
@@ -2014,26 +2020,28 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                 </div>
               </div>
 
-              {uploadSuccess && (
-                <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                    <CheckCircle size={16} style={{ flexShrink: 0 }} /> {uploadSuccess}
-                  </div>
-                  <button onClick={() => setUploadSuccess('')} style={{ background: 'none', border: 'none', color: '#047857', cursor: 'pointer', padding: '2px' }}>
-                    <X size={14} />
-                  </button>
-                </div>
-              )}
-              {uploadError && (
-                <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                  <span>⚠️ {uploadError}</span>
-                  <button onClick={() => setUploadError('')} style={{ background: 'none', border: 'none', color: '#b91c1c', cursor: 'pointer', padding: '2px', flexShrink: 0 }}>
-                    <X size={14} />
-                  </button>
-                </div>
-              )}
+              {isCurrentYearSelected && (
+                <>
+                  {uploadSuccess && (
+                    <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                        <CheckCircle size={16} style={{ flexShrink: 0 }} /> {uploadSuccess}
+                      </div>
+                      <button onClick={() => setUploadSuccess('')} style={{ background: 'none', border: 'none', color: '#047857', cursor: 'pointer', padding: '2px' }}>
+                        <X size={14} />
+                      </button>
+                    </div>
+                  )}
+                  {uploadError && (
+                    <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <span>⚠️ {uploadError}</span>
+                      <button onClick={() => setUploadError('')} style={{ background: 'none', border: 'none', color: '#b91c1c', cursor: 'pointer', padding: '2px', flexShrink: 0 }}>
+                        <X size={14} />
+                      </button>
+                    </div>
+                  )}
 
-              <form onSubmit={handleUploadDocument} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '650px', margin: '0 auto' }}>
+                  <form onSubmit={handleUploadDocument} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '650px', margin: '0 auto' }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '14px' }}>
                   {/* Document Name */}
                   <div>
@@ -2196,6 +2204,8 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                   </button>
                 </div>
               </form>
+                </>
+              )}
 
               {/* Admin Uploaded Documents List */}
               {loadingAdminDocs ? (
@@ -2204,7 +2214,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                   Loading admin documents...
                 </div>
               ) : adminUploadedDocs.length > 0 ? (
-                <div style={{ marginTop: '30px', paddingTop: '20px', borderTop: '1px solid #f1f5f9' }}>
+                <div style={{ marginTop: isCurrentYearSelected ? '30px' : '0', paddingTop: isCurrentYearSelected ? '20px' : '0', borderTop: isCurrentYearSelected ? '1px solid #f1f5f9' : 'none' }}>
                   <h4 style={{ fontWeight: 'bold', fontSize: '14px', color: '#0f172a', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ background: '#fff7ed', color: '#ea580c', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>ADMIN UPLOADS</span>
                     Admin Uploaded Documents History ({adminUploadedDocs.length})
@@ -2278,6 +2288,8 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                     </table>
                   </div>
                 </div>
+              ) : !isCurrentYearSelected ? (
+                <p style={{ color: '#64748b', textAlign: 'center', padding: '20px', margin: 0 }}>No uploaded documents found for this tax year.</p>
               ) : null}
             </div>
           )}
@@ -2287,6 +2299,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
         {/* ── File Info (Member Status & History) ── */}
         {activeTab === 'fileInfo' && (
           <div className="file-info-view" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {isCurrentYearSelected && (
             <form onSubmit={handleCreateFileInfoStatus} style={{ border: '1px solid var(--border-light)', padding: '24px', borderRadius: 'var(--radius-sm)', background: '#fff' }}>
               {/* File Info Header */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
@@ -2396,6 +2409,7 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                 </button>
               </div>
             </form>
+            )}
 
             {/* Status History Table */}
             <div style={{ border: '1px solid var(--border-light)', padding: '20px', borderRadius: 'var(--radius-sm)', background: '#fff', position: 'relative' }}>

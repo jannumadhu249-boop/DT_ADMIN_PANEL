@@ -557,6 +557,8 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
   // ---- Derived ----
   const currentYearVal = selectedYear ? selectedYear.replace('TY', '') : '2026';
   const currentYearId = years.find(y => String(y.name) === currentYearVal)?._id || '';
+  const selectedDetailYearObj = years.find(y => String(y._id) === String(detailYearId || currentYearId));
+  const isDetailCurrentYear = selectedDetailYearObj ? Boolean(selectedDetailYearObj.current_year) : true;
 
   // ---- API calls ----
   const fetchYears = async () => {
@@ -1745,6 +1747,7 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                   <div><h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '15px', color: '#0f172a' }}>Billing & Invoices</h4><p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Payment history and invoice details</p></div>
                 </div>
 
+                {isDetailCurrentYear && (
                 <div style={{ marginTop: '24px', padding: '20px', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
                   <h5 style={{ fontWeight: 'bold', fontSize: '14px', margin: '0 0 12px 0', color: '#0f172a' }}>Make a Payment</h5>
                   {paymentSuccess && (
@@ -1771,8 +1774,9 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                     </div>
                   </div>
                 </div>
+                )}
 
-                <div className="table-responsive" style={{ marginTop: '24px' }}>
+                <div className="table-responsive" style={{ marginTop: isDetailCurrentYear ? '24px' : '0' }}>
                   <h5 style={{ fontWeight: 'bold', fontSize: '14px', margin: '0 0 12px 0', color: '#0f172a' }}>
                     Payment History {loadingPaymentHistory && <Loader2 size={14} style={{ animation: 'spin 1s linear infinite', marginLeft: '8px' }} />}
                   </h5>
@@ -1811,19 +1815,21 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                   <div><h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '15px', color: '#0f172a' }}>Admin Document Upload</h4><p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Upload documents as admin (these won't appear in member's document tab)</p></div>
                 </div>
 
-                {uploadSuccess && (
-                  <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-                    <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><CheckCircle size={16} style={{ flexShrink: 0 }} /> {uploadSuccess}</div>
-                    <button onClick={() => setUploadSuccess('')} style={{ background: 'none', border: 'none', color: '#047857', cursor: 'pointer', padding: '2px' }}><X size={14} /></button>
-                  </div>
-                )}
-                {uploadError && (
-                  <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
-                    ⚠️ {uploadError}
-                  </div>
-                )}
+                {isDetailCurrentYear && (
+                  <>
+                    {uploadSuccess && (
+                      <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#047857', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', display: 'flex', gap: '8px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><CheckCircle size={16} style={{ flexShrink: 0 }} /> {uploadSuccess}</div>
+                        <button onClick={() => setUploadSuccess('')} style={{ background: 'none', border: 'none', color: '#047857', cursor: 'pointer', padding: '2px' }}><X size={14} /></button>
+                      </div>
+                    )}
+                    {uploadError && (
+                      <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#b91c1c', borderRadius: '8px', padding: '10px 14px', fontSize: '13px', marginBottom: '16px' }}>
+                        ⚠️ {uploadError}
+                      </div>
+                    )}
 
-                <form onSubmit={handleUploadDocument} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '650px', margin: '0 auto' }}>
+                    <form onSubmit={handleUploadDocument} style={{ display: 'flex', flexDirection: 'column', gap: '16px', maxWidth: '650px', margin: '0 auto' }}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px' }}>
                     <div>
                       <label style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#334155', marginBottom: '5px' }}>Document Name <span style={{ color: '#dc2626' }}>*</span></label>
@@ -1878,6 +1884,8 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                     </button>
                   </div>
                 </form>
+                  </>
+                )}
 
                 {/* Admin Uploaded Documents List */}
                 {loadingAdminDocs ? (
@@ -1886,7 +1894,7 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                     Loading admin documents...
                   </div>
                 ) : adminUploadedDocs.length > 0 ? (
-                  <div style={{ marginTop: '30px', paddingTop: '20px', borderTop: '1px solid #f1f5f9' }}>
+                  <div style={{ marginTop: isDetailCurrentYear ? '30px' : '0', paddingTop: isDetailCurrentYear ? '20px' : '0', borderTop: isDetailCurrentYear ? '1px solid #f1f5f9' : 'none' }}>
                     <h4 style={{ fontWeight: 'bold', fontSize: '14px', color: '#0f172a', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ background: '#fff7ed', color: '#ea580c', padding: '4px 8px', borderRadius: '6px', fontSize: '11px', fontWeight: '700' }}>ADMIN UPLOADS</span>
                       Admin Uploaded Documents History ({adminUploadedDocs.length})
@@ -1960,6 +1968,8 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                       </table>
                     </div>
                   </div>
+                ) : !isDetailCurrentYear ? (
+                  <p style={{ color: '#64748b', textAlign: 'center', padding: '20px', margin: 0 }}>No uploaded documents found for this tax year.</p>
                 ) : null}
               </div>
             )}
@@ -1969,6 +1979,7 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
           {/* ── FILE INFO ── */}
           {activeDetailTab === 'fileInfo' && (
             <div className="file-info-view" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              {isDetailCurrentYear && (
               <form onSubmit={handleCreateFileInfoStatus} style={{ border: '1px solid #e2e8f0', padding: '24px', borderRadius: '6px', background: '#fff' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', paddingBottom: '14px', borderBottom: '1px solid #f1f5f9' }}>
                   <div style={{ background: '#f1f5f9', color: '#0076a3', padding: '9px', borderRadius: '8px', display: 'flex' }}><FileText size={20} /></div>
@@ -2025,6 +2036,7 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                   </button>
                 </div>
               </form>
+              )}
 
               <div style={{ border: '1px solid #e2e8f0', padding: '20px', borderRadius: '6px', background: '#fff', position: 'relative' }}>
                 {loadingFileInfo && (

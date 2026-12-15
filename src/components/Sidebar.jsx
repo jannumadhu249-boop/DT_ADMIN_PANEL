@@ -208,7 +208,7 @@ function JustUploadedDocsOtpModal({ isOpen, onClose, onVerify, onResend, initial
   );
 }
 
-export default function Sidebar({ selectedYear = '', currentFilter = 'all-registered', onFilterChange, userPermissions }) {
+export default function Sidebar({ selectedYear = '', currentFilter = 'all-registered', onFilterChange, userPermissions, refreshKey = 0 }) {
   // canView: returns true if the user has view permission for a sidebar filter key
   // userPermissions is passed from App.jsx so the sidebar re-renders when permissions change
   const canView = (filterKey) => {
@@ -227,6 +227,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
   });
 
   const [currentYearData, setCurrentYearData] = useState(null);
+  const [yearsList, setYearsList] = useState([]);
   const [loadingYear, setLoadingYear] = useState(false);
   const [yearError, setYearError] = useState('');
 
@@ -257,14 +258,24 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
       }
 
       try {
-        const response = await fetch(URLS.GetCurrentYear, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          signal: controller.signal,
-        });
+        const [response, yearsResponse] = await Promise.all([
+          fetch(URLS.GetCurrentYear, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            signal: controller.signal,
+          }),
+          fetch(URLS.GetYears, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            signal: controller.signal,
+          }).catch(() => null)
+        ]);
 
         if (response.status === 401) {
           // Token expired – clear storage and show error
@@ -288,6 +299,13 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
         // The API returns an object with the current year
         setCurrentYearData(result.data);
         setYearError('');
+
+        if (yearsResponse && yearsResponse.ok) {
+          const yearsResult = await yearsResponse.json();
+          if (yearsResult.success && Array.isArray(yearsResult.data)) {
+            setYearsList(yearsResult.data);
+          }
+        }
       } catch (error) {
         if (error.name !== 'AbortError') {
           setYearError(error.message || 'Unable to load current year.');
@@ -464,8 +482,18 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
   const [contactUsCount, setContactUsCount] = useState(null);
   const [customerFeedbackCount, setCustomerFeedbackCount] = useState(null);
 
+  const selectedNumericYear = String(selectedYear || '').replace(/^TY/i, '').trim();
+  const matchedSelectedYear = selectedNumericYear
+    ? yearsList.find(y => String(y.name) === selectedNumericYear)
+    : null;
+  const activeYearData = selectedNumericYear
+    ? (matchedSelectedYear || (yearsList.length > 0 ? currentYearData : null))
+    : currentYearData;
+  const activeYearId = activeYearData?._id || '';
+
   // --- Fetch live sidebar counts from API ---
   useEffect(() => {
+    if (!activeYearId) return undefined;
     let isMounted = true;
     const fetchCounts = async () => {
       try {
@@ -477,7 +505,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
           page: 1,
           limit: 1,
           search: "",
-          year_id: currentYearData?._id || "",
+          year_id: activeYearId,
           filestatus: derivedFilestatus,
           filter: "all",
           status_date: ""
@@ -511,10 +539,11 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
       isMounted = false;
       window.removeEventListener('admin-sidebar-counts-refresh', handleCountsRefresh);
     };
-  }, [currentYearData, currentFilter]);
+  }, [activeYearId, currentFilter, refreshKey]);
 
   // --- Fetch Just Uploaded Docs count for sidebar badge ---
   useEffect(() => {
+    if (!activeYearId) return undefined;
     let isMounted = true;
     const token = getAuthToken();
     if (!token) return undefined;
@@ -531,7 +560,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
             page: 1,
             limit: 1,
             search: '',
-            year_id: currentYearData?._id || ''
+            year_id: activeYearId
           })
         });
         if (res.ok) {
@@ -578,7 +607,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
     };
-  }, [currentYearData, currentFilter]);
+  }, [activeYearId, currentFilter, refreshKey]);
 
   // --- Fetch Query List / Messages counts for the sidebar badges ---
   // Both endpoints return { count, pagination: { totalRecords, ... }, data };
@@ -709,7 +738,7 @@ export default function Sidebar({ selectedYear = '', currentFilter = 'all-regist
     }
   };
 
-  const displayYear = currentYearData ? `TY${currentYearData.name}` : selectedYear;
+  const displayYear = selectedYear || (activeYearData ? `TY${activeYearData.name}` : '');
 
   return (
     <aside className="sidebar-year">
