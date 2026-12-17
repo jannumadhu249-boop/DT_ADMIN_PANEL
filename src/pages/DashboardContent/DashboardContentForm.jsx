@@ -12,6 +12,9 @@ import {
   Strikethrough,
   Alignment,
   Link,
+  AutoLink,
+  GeneralHtmlSupport,
+  SourceEditing,
   List,
   BlockQuote,
   Table,
@@ -117,13 +120,12 @@ function CKEditor4Fallback({ value, onChange }) {
 }
 
 export default function DashboardContentForm({ editData, onBack, onSave }) {
-  const isEdit = !!editData;
   
+  const isEdit = !!editData;
   const fileRef = useRef(null);
   const editorRef = useRef(null);
   const [editorReady, setEditorReady] = useState(false);
   const [useFallback, setUseFallback] = useState(false);
-
   const [fileStatus, setFileStatus] = useState('RGO');
   const [pageTitle, setPageTitle] = useState('');
   const [image, setImage] = useState(null);
@@ -132,8 +134,8 @@ export default function DashboardContentForm({ editData, onBack, onSave }) {
   const [imageRemoved, setImageRemoved] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  console.log('📋 DashboardContentForm rendered, editData:', editData);
-  console.log('📝 Current pageTitle:', pageTitle);
+  // console.log('📋 DashboardContentForm rendered, editData:', editData);
+  // console.log('📝 Current pageTitle:', pageTitle);
 
   const buildImageUrl = (imageName) => {
     if (!imageName) return '';
@@ -384,6 +386,9 @@ export default function DashboardContentForm({ editData, onBack, onSave }) {
                             FontBackgroundColor,
                             Alignment,
                             Link,
+                            AutoLink,
+                            GeneralHtmlSupport,
+                            SourceEditing,
                             List,
                             BlockQuote,
                             Table,
@@ -401,6 +406,7 @@ export default function DashboardContentForm({ editData, onBack, onSave }) {
                               'alignment', '|',
                               'numberedList', 'bulletedList', '|',
                               'link', 'blockQuote', 'insertTable', '|',
+                              'sourceEditing', '|',
                               'undo', 'redo'
                             ],
                             shouldNotGroupWhenFull: true
@@ -456,6 +462,30 @@ export default function DashboardContentForm({ editData, onBack, onSave }) {
                               'mergeTableCells',
                               'tableProperties',
                               'tableCellProperties'
+                            ]
+                          },
+                          link: {
+                            defaultProtocol: 'https://',
+                            addTargetToExternalLinks: true,
+                            decorators: {
+                              openInNewTab: {
+                                mode: 'manual',
+                                label: 'Open in a new tab',
+                                attributes: {
+                                  target: '_blank',
+                                  rel: 'noopener noreferrer'
+                                }
+                              }
+                            }
+                          },
+                          htmlSupport: {
+                            allow: [
+                              {
+                                name: 'a',
+                                attributes: true,
+                                classes: true,
+                                styles: true
+                              }
                             ]
                           },
                           placeholder: 'Enter page title / description...',

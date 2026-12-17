@@ -737,6 +737,16 @@
   margin-bottom: 0.75em;
 }
 
+.dc-editor-wrapper .ck-content a {
+  color: #0076a3;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dc-editor-wrapper .ck-content a:hover {
+  color: #005e87;
+}
+
 .dc-editor-wrapper .ck-content ul,
 .dc-editor-wrapper .ck-content ol {
   margin-left: 1.5em;

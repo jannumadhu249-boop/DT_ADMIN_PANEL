@@ -1835,14 +1835,14 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                 ) : latestInterview ? (
                   <div>
                     {/* Latest = Scheduled Interview */}
-                    {renderInterviewCard(latestInterview, 'Scheduled Interview', '#0369a1', '#e0f2fe')}
+                    {renderInterviewCard(latestInterview, 'Re-scheduled Interview', '#0369a1', '#e0f2fe')}
 
                     {/* Previous ones = Re-scheduled Interviews */}
                     {previousInterviews.length > 0 && (
                       <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px dashed #e2e8f0' }}>
                         <h5 style={{ fontSize: '13px', fontWeight: '700', color: '#475569', margin: '0 0 12px 0' }}>Re-scheduled Interviews</h5>
                         {previousInterviews.map((iv, idx) =>
-                          renderInterviewCard(iv, `Re-scheduled Interview ${idx + 1}`, '#b45309', '#fffbeb')
+                          renderInterviewCard(iv, `Scheduled Interview ${idx + 1}`, '#b45309', '#fffbeb')
                         )}
                       </div>
                     )}
