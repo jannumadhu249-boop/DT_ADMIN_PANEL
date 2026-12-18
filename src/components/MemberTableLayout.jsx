@@ -1770,51 +1770,68 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
               : (interviewSource && typeof interviewSource === 'object' && Object.keys(interviewSource).length > 0
                 ? [interviewSource]
                 : []);
-            // Sort by date descending so newest is first
+            // Sort by createdAt descending so the most recently scheduled/rescheduled record is first
             const sortedInterviews = [...allInterviews].sort((a, b) => {
-              const da = new Date(a.consultation_date || a.createdAt || 0);
-              const db = new Date(b.consultation_date || b.createdAt || 0);
+              const da = new Date(a.createdAt || a.consultation_date || 0).getTime();
+              const db = new Date(b.createdAt || b.consultation_date || 0).getTime();
               return db - da;
             });
             const latestInterview = sortedInterviews[0] || null;
             const previousInterviews = sortedInterviews.slice(1);
 
-            const renderInterviewCard = (interview, label, labelColor, labelBg) => (
-              <div style={{ marginBottom: '16px' }}>
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: labelBg, color: labelColor, border: `1px solid ${labelColor}33`, padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', marginBottom: '10px' }}>
-                  <Calendar size={13} />
-                  {label}
+            const renderInterviewCard = (interview, label, labelColor, labelBg) => {
+              const isRescheduled = String(interview.status || '').toLowerCase() === 'rescheduled';
+              return (
+                <div key={interview._id || label} style={{ marginBottom: '16px' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: labelBg, color: labelColor, border: `1px solid ${labelColor}33`, padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', marginBottom: '10px' }}>
+                    <Calendar size={13} />
+                    {label}
+                  </div>
+                  <div className="table-responsive">
+                    <table className="corporate-table" style={{ width: '100%' }}>
+                      <tbody>
+                        <tr>
+                          <td style={{ fontWeight: 'bold', width: '30%', color: 'var(--text-muted)' }}>Consultation Date</td>
+                          <td style={{ fontWeight: '600', color: '#0f172a' }}>
+                            {interview.consultation_date ? formatDate(interview.consultation_date) : '—'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontWeight: 'bold', color: 'var(--text-muted)' }}>Time Slot</td>
+                          <td style={{ fontWeight: '600', color: '#0f172a' }}>
+                            {interview.time_slot?.slot || (typeof interview.time_slot === 'string' ? interview.time_slot : '—')}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td style={{ fontWeight: 'bold', color: 'var(--text-muted)' }}>Interview Status</td>
+                          <td>
+                            {interview.status ? (
+                              <span style={{
+                                background: isRescheduled ? '#fef3c7' : '#dcfce7',
+                                color: isRescheduled ? '#b45309' : '#15803d',
+                                border: `1px solid ${isRescheduled ? '#fde68a' : '#bbf7d0'}`,
+                                padding: '4px 12px',
+                                borderRadius: '12px',
+                                fontSize: '12px',
+                                fontWeight: 'bold'
+                              }}>
+                                {interview.status}
+                              </span>
+                            ) : '—'}
+                          </td>
+                        </tr>
+                        {/* <tr>
+                          <td style={{ fontWeight: 'bold', color: 'var(--text-muted)' }}>Booked / Updated On</td>
+                          <td style={{ fontWeight: '500', color: '#475569' }}>
+                            {interview.createdAt ? formatDateTimeIST(interview.createdAt) : '—'}
+                          </td>
+                        </tr> */}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <div className="table-responsive">
-                  <table className="corporate-table" style={{ width: '100%' }}>
-                    <tbody>
-                      <tr>
-                        <td style={{ fontWeight: 'bold', width: '30%', color: 'var(--text-muted)' }}>Consultation Date</td>
-                        <td style={{ fontWeight: '600', color: '#0f172a' }}>
-                          {interview.consultation_date ? formatDate(interview.consultation_date) : '—'}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style={{ fontWeight: 'bold', color: 'var(--text-muted)' }}>Time Slot</td>
-                        <td style={{ fontWeight: '600', color: '#0f172a' }}>
-                          {interview.time_slot?.slot || (typeof interview.time_slot === 'string' ? interview.time_slot : '—')}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td style={{ fontWeight: 'bold', color: 'var(--text-muted)' }}>Interview Status</td>
-                        <td>
-                          {interview.status ? (
-                            <span style={{ background: '#dcfce7', color: '#15803d', border: '1px solid #bbf7d0', padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
-                              {interview.status}
-                            </span>
-                          ) : '—'}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            );
+              );
+            };
 
             return (
               <div style={{ border: '1px solid var(--border-light)', padding: '20px', borderRadius: 'var(--radius-sm)', background: '#fff' }}>
@@ -1834,15 +1851,24 @@ function MemberDetailFullPage({ member, yearId, onBack, commentsHistory, onAddCo
                   </div>
                 ) : latestInterview ? (
                   <div>
-                    {/* Latest = Scheduled Interview */}
-                    {renderInterviewCard(latestInterview, 'Re-scheduled Interview', '#0369a1', '#e0f2fe')}
+                    {/* Latest Interview */}
+                    {renderInterviewCard(
+                      latestInterview,
+                      String(latestInterview.status || '').toLowerCase() === 'rescheduled'
+                        ? 'Re-scheduled Interview (Latest)'
+                        : 'Scheduled Interview (Latest)',
+                      '#0369a1',
+                      '#e0f2fe'
+                    )}
 
-                    {/* Previous ones = Re-scheduled Interviews */}
+                    {/* Previous Interviews */}
                     {previousInterviews.length > 0 && (
                       <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px dashed #e2e8f0' }}>
-                        <h5 style={{ fontSize: '13px', fontWeight: '700', color: '#475569', margin: '0 0 12px 0' }}>Re-scheduled Interviews</h5>
+                        <h5 style={{ fontSize: '13px', fontWeight: '700', color: '#475569', margin: '0 0 12px 0' }}>
+                          Previous Interviews ({previousInterviews.length})
+                        </h5>
                         {previousInterviews.map((iv, idx) =>
-                          renderInterviewCard(iv, `Scheduled Interview ${idx + 1}`, '#b45309', '#fffbeb')
+                          renderInterviewCard(iv, `Previous Interview #${idx + 1}`, '#b45309', '#fffbeb')
                         )}
                       </div>
                     )}

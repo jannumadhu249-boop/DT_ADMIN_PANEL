@@ -1727,40 +1727,54 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                 : (interviewSource && typeof interviewSource === 'object' && Object.keys(interviewSource).length > 0
                   ? [interviewSource]
                   : []);
+              // Sort by createdAt descending so the most recently scheduled/rescheduled record is first
               const sortedInterviews = [...allInterviews].sort((a, b) => {
-                const da = new Date(a.consultation_date || a.createdAt || 0);
-                const db = new Date(b.consultation_date || b.createdAt || 0);
+                const da = new Date(a.createdAt || a.consultation_date || 0).getTime();
+                const db = new Date(b.createdAt || b.consultation_date || 0).getTime();
                 return db - da;
               });
               const latestInterview = sortedInterviews[0] || null;
               const previousInterviews = sortedInterviews.slice(1);
 
-              const renderCard = (iv, label, labelColor, labelBg) => (
-                <div style={{ marginBottom: '16px' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: labelBg, color: labelColor, border: `1px solid ${labelColor}33`, padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', marginBottom: '10px' }}>
-                    <Calendar size={13} />
-                    {label}
+              const renderCard = (iv, label, labelColor, labelBg) => {
+                const isRescheduled = String(iv.status || '').toLowerCase() === 'rescheduled';
+                return (
+                  <div key={iv._id || label} style={{ marginBottom: '16px' }}>
+                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: labelBg, color: labelColor, border: `1px solid ${labelColor}33`, padding: '4px 12px', borderRadius: '20px', fontSize: '12px', fontWeight: '700', marginBottom: '10px' }}>
+                      <Calendar size={13} />
+                      {label}
+                    </div>
+                    <div className="table-responsive">
+                      <table className="corporate-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+                        <tbody>
+                          <tr><td style={{ fontWeight: 'bold', width: '30%', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>Consultation Date</td>
+                            <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee', fontWeight: '600', color: '#0f172a' }}>{iv.consultation_date ? formatDate(iv.consultation_date) : '—'}</td></tr>
+                          <tr><td style={{ fontWeight: 'bold', width: '30%', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>Time Slot</td>
+                            <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee', fontWeight: '600', color: '#0f172a' }}>{iv.time_slot?.slot || (typeof iv.time_slot === 'string' ? iv.time_slot : '—')}</td></tr>
+                          <tr><td style={{ fontWeight: 'bold', width: '30%', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>Interview Status</td>
+                            <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee' }}>
+                              {iv.status ? (
+                                <span style={{
+                                  background: isRescheduled ? '#fef3c7' : '#dcfce7',
+                                  color: isRescheduled ? '#b45309' : '#15803d',
+                                  border: `1px solid ${isRescheduled ? '#fde68a' : '#bbf7d0'}`,
+                                  padding: '4px 12px',
+                                  borderRadius: '12px',
+                                  fontSize: '12px',
+                                  fontWeight: 'bold'
+                                }}>
+                                  {iv.status}
+                                </span>
+                              ) : '—'}
+                            </td></tr>
+                          {/* <tr><td style={{ fontWeight: 'bold', width: '30%', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>Booked / Updated On</td>
+                            <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee', color: '#475569' }}>{iv.createdAt ? formatDateTimeIST(iv.createdAt) : '—'}</td></tr> */}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                  <div className="table-responsive">
-                    <table className="corporate-table" style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
-                      <tbody>
-                        <tr><td style={{ fontWeight: 'bold', width: '30%', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>Consultation Date</td>
-                          <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee' }}>{iv.consultation_date ? formatDate(iv.consultation_date) : '—'}</td></tr>
-                        <tr><td style={{ fontWeight: 'bold', width: '30%', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>Time Slot</td>
-                          <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee' }}>{iv.time_slot?.slot || (typeof iv.time_slot === 'string' ? iv.time_slot : '—')}</td></tr>
-                        <tr><td style={{ fontWeight: 'bold', width: '30%', color: '#555', padding: '10px 10px', borderBottom: '1px solid #eee' }}>Interview Status</td>
-                          <td style={{ padding: '10px 10px', borderBottom: '1px solid #eee' }}>
-                            {iv.status ? (
-                              <span style={{ background: '#dcfce7', color: '#15803d', border: '1px solid #bbf7d0', padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>
-                                {iv.status}
-                              </span>
-                            ) : '—'}
-                          </td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              );
+                );
+              };
 
               return (
                 <div style={{ border: '1px solid #e2e8f0', padding: '20px', borderRadius: '6px', background: '#fff' }}>
@@ -1768,17 +1782,31 @@ export default function ClientSearch({ member, selectedYear, setSelectedYear, st
                     <div style={{ background: '#fce7f3', color: '#be185d', padding: '9px', borderRadius: '8px', display: 'flex' }}><MessageSquare size={20} /></div>
                     <div><h4 style={{ fontWeight: 'bold', margin: 0, fontSize: '15px', color: '#0f172a' }}>Interview Scheduling Info</h4><p style={{ margin: '2px 0 0', fontSize: '12px', color: '#64748b' }}>Consultation date, time slot and status</p></div>
                   </div>
-                  {latestInterview ? (
+                  {loadingProfile ? (
+                    <div style={{ padding: '15px', textAlign: 'center', color: '#0076a3', fontSize: '13px', fontWeight: '600' }}>
+                      <Loader2 size={18} className="animate-spin" style={{ display: 'inline', marginRight: '6px' }} />
+                      Loading interview details...
+                    </div>
+                  ) : latestInterview ? (
                     <div>
-                      {/* Latest = Scheduled Interview */}
-                      {renderCard(latestInterview, 'Scheduled Interview', '#0369a1', '#e0f2fe')}
+                      {/* Latest Interview */}
+                      {renderCard(
+                        latestInterview,
+                        String(latestInterview.status || '').toLowerCase() === 'rescheduled'
+                          ? 'Re-scheduled Interview (Latest)'
+                          : 'Scheduled Interview (Latest)',
+                        '#0369a1',
+                        '#e0f2fe'
+                      )}
 
-                      {/* Previous = Re-scheduled Interviews */}
+                      {/* Previous Interviews */}
                       {previousInterviews.length > 0 && (
                         <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px dashed #e2e8f0' }}>
-                          <h5 style={{ fontSize: '13px', fontWeight: '700', color: '#475569', margin: '0 0 12px 0' }}>Re-scheduled Interviews</h5>
+                          <h5 style={{ fontSize: '13px', fontWeight: '700', color: '#475569', margin: '0 0 12px 0' }}>
+                            Previous Interviews ({previousInterviews.length})
+                          </h5>
                           {previousInterviews.map((iv, idx) =>
-                            renderCard(iv, `Re-scheduled Interview #${idx + 1}`, '#b45309', '#fffbeb')
+                            renderCard(iv, `Previous Interview #${idx + 1}`, '#b45309', '#fffbeb')
                           )}
                         </div>
                       )}

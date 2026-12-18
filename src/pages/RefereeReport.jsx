@@ -464,7 +464,7 @@ export default function RefereeReport() {
             <option value="Cancelled">Cancelled</option>
           </select>
 
-          <select
+          {/* <select
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value)}
             style={{ padding: '6px 10px', border: '1px solid #cbd5e1', borderRadius: '4px', fontSize: '16px', background: '#fff', outline: 'none' }}
@@ -473,7 +473,7 @@ export default function RefereeReport() {
             {years.map((year) => (
               <option key={year._id} value={year._id}>{year.name}</option>
             ))}
-          </select>
+          </select> */}
 
           {canExport && (
             <button
